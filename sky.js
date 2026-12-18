@@ -326,13 +326,13 @@
     // Five kinds of island, so no two read alike. Falls: u is where along the
     // front edge (-1..1), wd the width and len the drop, as fractions of the island.
     const KINDS = {
-        temple: { aspect: 1.05, span: 1, pad: 0.5, trees: 2, tree: 'round', vines: 9,
+        temple: { aspect: 1.05, span: 1, pad: 0.5, trees: 8, treeScale: 1, vines: 9,
                   falls: [{ u: -0.62, wd: 0.05, len: 1.5 }, { u: 0.9, wd: 0.024, len: 1.1 }] },
-        mesa:   { aspect: 0.5, span: 1, pad: 0.3, trees: 6, tree: 'round', vines: 4, ridged: true,
+        mesa:   { aspect: 0.5, span: 1, pad: 0.3, trees: 13, treeScale: 0.9, vines: 4, ridged: true,
                   falls: [{ u: -0.35, wd: 0.05, len: 2.0 }, { u: 0.55, wd: 0.028, len: 1.5 }] },
-        spire:  { aspect: 2.3, span: 1, pad: 0.6, trees: 1, tree: 'pine', vines: 3,
+        spire:  { aspect: 2.3, span: 1, pad: 0.6, trees: 3, treeScale: 2.2, vines: 3,
                   falls: [{ u: 0.35, wd: 0.08, len: 1.0 }] },
-        hill:   { aspect: 1.0, span: 1, pad: 0.55, trees: 4, tree: 'pine', vines: 0, mound: true,
+        hill:   { aspect: 1.0, span: 1, pad: 0.55, trees: 9, treeScale: 1.5, vines: 0, mound: true,
                   falls: [{ u: -0.5, wd: 0.06, len: 1.4 }] },
         shard:  { aspect: 1.3, span: 0.62, pad: 0.2, trees: 0, vines: 0, boulders: true, falls: [] },
     };
@@ -360,25 +360,10 @@
         });
     }
 
-    function drawTree(ctx, type, tx, ty, th, w, depth) {
-        ctx.fillStyle = haze([88, 66, 50], depth);
-        if (type === 'pine') {
-            ctx.fillRect(tx - th * 0.04, ty - th * 0.25, th * 0.08, th * 0.25);
-            for (let i = 0; i < 3; i++) {
-                const by = ty - th * (0.18 + i * 0.24);
-                const half = th * (0.26 - i * 0.06);
-                ctx.fillStyle = haze(i % 2 ? [52, 132, 78] : [34, 104, 66], depth);
-                ctx.beginPath();
-                ctx.moveTo(tx - half, by);
-                ctx.lineTo(tx, by - th * 0.38);
-                ctx.lineTo(tx + half, by);
-                ctx.closePath();
-                ctx.fill();
-            }
-            return;
-        }
+    function drawTree(ctx, tx, ty, th, depth) {
         const cr = th * 0.6;
-        ctx.fillRect(tx - w * 0.008, ty - th, w * 0.016, th);
+        ctx.fillStyle = haze([88, 66, 50], depth);
+        ctx.fillRect(tx - th * 0.07, ty - th, th * 0.14, th);
         ctx.fillStyle = haze([40, 120, 66], depth);
         ctx.beginPath();
         ctx.arc(tx, ty - th, cr, 0, Math.PI * 2);
@@ -633,8 +618,9 @@
             ctx.ellipse(mound.x + mound.rx * 0.15, gy - grassH * 0.05, mound.rx * 0.7, mound.ry * 0.8, 0, Math.PI * 1.05, Math.PI * 1.95);
             ctx.fill();
         }
-        const groundY = x => {
-            let y = gy - grassH * 0.15;
+        // v runs from the back of the grass (-1) to the front (1).
+        const groundY = (x, v) => {
+            let y = gy + v * grassH * 0.6;
             if (mound) {
                 const n = (x - mound.x) / mound.rx;
                 if (Math.abs(n) < 1) y -= mound.ry * Math.sqrt(1 - n * n) * 0.85;
@@ -642,16 +628,29 @@
             return y;
         };
 
-        if (kind === 'temple') drawTemple(ctx, cx, gy - grassH * 0.05, w, depth, rand);
-
+        // Trees scattered over the whole top, back to front, in loose clumps.
+        const trees = [];
+        let clump = 0;
         for (let i = 0; i < k.trees; i++) {
-            // The temple keeps the middle; its trees stand at either end.
-            const u = kind === 'temple'
-                ? (i % 2 ? 0.7 + rand() * 0.14 : -0.86 + rand() * 0.14)
-                : -0.6 + rand() * 1.2;
-            const th = k.tree === 'pine' ? w * (0.3 + rand() * 0.2) : w * (0.09 + rand() * 0.09);
-            drawTree(ctx, k.tree, X(u), groundY(X(u)), th, w, depth);
+            let v = -0.85 + rand() * 1.25;
+            const room = Math.sqrt(1 - v * v) * 0.88;
+            if (i % 3 === 0) clump = (rand() * 2 - 1) * room;
+            let u = Math.max(-room, Math.min(room, clump + (rand() - 0.5) * 0.45));
+            // The temple keeps the middle: its trees stand behind it or at either end.
+            if (kind === 'temple' && v > -0.45 && Math.abs(u) < 0.66) {
+                if (i % 2) v = -0.85 + rand() * 0.35;
+                else u = (u < 0 ? -1 : 1) * (0.68 + rand() * 0.18);
+            }
+            // Smaller toward the back.
+            const th = w * (0.07 + rand() * 0.1) * (k.treeScale || 1) * (0.8 + (v + 1) * 0.16);
+            trees.push({ u, v, th });
         }
+        trees.sort((a, b) => a.v - b.v);
+        const plant = t => drawTree(ctx, X(t.u), groundY(X(t.u), t.v), t.th, depth);
+        const behindTemple = t => kind === 'temple' && t.v <= -0.45;
+        trees.filter(behindTemple).forEach(plant);
+        if (kind === 'temple') drawTemple(ctx, cx, gy - grassH * 0.05, w, depth, rand);
+        trees.filter(t => !behindTemple(t)).forEach(plant);
 
         // Vines trailing down the rock face.
         for (let i = 0; i < k.vines; i++) {
@@ -1094,7 +1093,7 @@
             let turn = Math.atan2(b.vy, b.vx) - b.heading;
             turn = Math.atan2(Math.sin(turn), Math.cos(turn));
             b.heading += turn * Math.min(1, dt * 10);
-            b.phase += dt * (7 + clamped * 0.06);
+            b.phase += dt * (3.2 + clamped * 0.012);
         }
         // Farthest first, ready to be drawn back to front.
         boids.sort((p, q) => q.z - p.z);
@@ -1102,8 +1101,10 @@
 
     function drawBoid(b) {
         const d = b.z / ZD;
-        // Wings beat: the silhouette's span opens and closes.
-        const span = 1.4 + 3.6 * Math.abs(Math.sin(b.phase));
+        // Slow, smooth wingbeats, with stretches of gliding on open wings.
+        const beat = 0.5 + 0.5 * Math.sin(b.phase);
+        const glide = clamp01((Math.sin(b.phase * 0.17 + b.size * 40) - 0.05) * 3);
+        const span = 2.4 + 2.6 * (beat + (0.85 - beat) * glide);
         const k = b.size * b.s * 1.4;
         skyCtx.save();
         skyCtx.translate(b.sx, b.sy);

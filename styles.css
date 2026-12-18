@@ -888,6 +888,16 @@ nav::before {
     transition: opacity 0.4s ease;
 }
 
+/* The gold emblem belongs to the night. */
+.hero-art {
+    transition: opacity 0.6s ease;
+}
+
+body.sky-broken .hero-art {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
 body.sky-broken nav {
     background: none;
 }
