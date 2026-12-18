@@ -323,27 +323,251 @@
         clouds.sort((a, b) => b.far - a.far);
     }
 
-    function islandSprite(rand, w, depth) {
-        const h = w * 1.2;
-        const pad = w * 0.32;              // headroom for trees
-        const o = offscreen(w, h + pad);
+    // Five kinds of island, so no two read alike. Falls: u is where along the
+    // front edge (-1..1), wd the width and len the drop, as fractions of the island.
+    const KINDS = {
+        temple: { aspect: 1.05, span: 1, pad: 0.5, trees: 2, tree: 'round', vines: 9,
+                  falls: [{ u: -0.62, wd: 0.05, len: 1.5 }, { u: 0.9, wd: 0.024, len: 1.1 }] },
+        mesa:   { aspect: 0.5, span: 1, pad: 0.3, trees: 6, tree: 'round', vines: 4, ridged: true,
+                  falls: [{ u: -0.35, wd: 0.05, len: 2.0 }, { u: 0.55, wd: 0.028, len: 1.5 }] },
+        spire:  { aspect: 2.3, span: 1, pad: 0.6, trees: 1, tree: 'pine', vines: 3,
+                  falls: [{ u: 0.35, wd: 0.08, len: 1.0 }] },
+        hill:   { aspect: 1.0, span: 1, pad: 0.55, trees: 4, tree: 'pine', vines: 0, mound: true,
+                  falls: [{ u: -0.5, wd: 0.06, len: 1.4 }] },
+        shard:  { aspect: 1.3, span: 0.62, pad: 0.2, trees: 0, vines: 0, boulders: true, falls: [] },
+    };
+
+    function drawVine(ctx, x, y, len, rand, depth, lw) {
+        ctx.strokeStyle = haze([44, 128, 60], depth);
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        const pts = [];
+        let px = x;
+        for (let d = 4; d <= len; d += 4) {
+            px += (rand() - 0.5) * 2.6;
+            ctx.lineTo(px, y + d);
+            pts.push([px, y + d]);
+        }
+        ctx.stroke();
+        ctx.fillStyle = haze([96, 182, 88], depth);
+        pts.forEach((pt, i) => {
+            if (i % 2) return;
+            ctx.beginPath();
+            ctx.ellipse(pt[0] + (i % 4 ? -1 : 1) * lw * 1.2, pt[1], lw * 1.5, lw, 0, 0, Math.PI * 2);
+            ctx.fill();
+        });
+    }
+
+    function drawTree(ctx, type, tx, ty, th, w, depth) {
+        ctx.fillStyle = haze([88, 66, 50], depth);
+        if (type === 'pine') {
+            ctx.fillRect(tx - th * 0.04, ty - th * 0.25, th * 0.08, th * 0.25);
+            for (let i = 0; i < 3; i++) {
+                const by = ty - th * (0.18 + i * 0.24);
+                const half = th * (0.26 - i * 0.06);
+                ctx.fillStyle = haze(i % 2 ? [52, 132, 78] : [34, 104, 66], depth);
+                ctx.beginPath();
+                ctx.moveTo(tx - half, by);
+                ctx.lineTo(tx, by - th * 0.38);
+                ctx.lineTo(tx + half, by);
+                ctx.closePath();
+                ctx.fill();
+            }
+            return;
+        }
+        const cr = th * 0.6;
+        ctx.fillRect(tx - w * 0.008, ty - th, w * 0.016, th);
+        ctx.fillStyle = haze([40, 120, 66], depth);
+        ctx.beginPath();
+        ctx.arc(tx, ty - th, cr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = haze([78, 168, 86], depth);
+        ctx.beginPath();
+        ctx.arc(tx + cr * 0.22, ty - th - cr * 0.22, cr * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // A ruined colonnade: three columns still carry a broken beam and a corner of
+    // the pediment, three are stumps, one has fallen, and vines are taking it all.
+    function drawTemple(ctx, cx, baseY, w, depth, rand) {
+        const stone = haze([216, 206, 186], depth);
+        const shade = haze([156, 148, 136], depth);
+        const moss = haze([84, 160, 84], depth);
+        const tw = w * 0.5;
+        const x0 = cx - tw / 2;
+        const lw = Math.max(1, w * 0.008);
+
+        // Steps.
+        ctx.fillStyle = shade;
+        ctx.fillRect(x0 - w * 0.03, baseY - w * 0.02, tw + w * 0.06, w * 0.022);
+        ctx.fillStyle = stone;
+        ctx.fillRect(x0 - w * 0.012, baseY - w * 0.04, tw + w * 0.024, w * 0.022);
+        const floor = baseY - w * 0.04;
+
+        const cw = w * 0.034;
+        const full = w * 0.21;
+        const heights = [1, 1, 1, 0.55, 0.8, 0.3];
+        const colX = i => x0 + cw / 2 + i * (tw - cw) / (heights.length - 1);
+
+        heights.forEach((hf, i) => {
+            const x = colX(i);
+            const hh = full * hf;
+            ctx.fillStyle = stone;
+            ctx.beginPath();
+            ctx.moveTo(x - cw / 2, floor);
+            ctx.lineTo(x - cw / 2, floor - hh);
+            if (hf < 1) {
+                // Snapped off.
+                ctx.lineTo(x - cw * 0.1, floor - hh * 0.92);
+                ctx.lineTo(x + cw * 0.15, floor - hh * 1.05);
+                ctx.lineTo(x + cw / 2, floor - hh * 0.9);
+            } else {
+                ctx.lineTo(x + cw / 2, floor - hh);
+            }
+            ctx.lineTo(x + cw / 2, floor);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = shade;
+            ctx.fillRect(x - cw / 2, floor - hh * 0.9, cw * 0.3, hh * 0.9);
+            ctx.fillStyle = stone;
+            ctx.fillRect(x - cw * 0.7, floor - w * 0.008, cw * 1.4, w * 0.008);
+            if (hf === 1) ctx.fillRect(x - cw * 0.75, floor - hh - w * 0.01, cw * 1.5, w * 0.01);
+            else {
+                ctx.fillStyle = moss;
+                ctx.beginPath();
+                ctx.ellipse(x, floor - hh * 0.97, cw * 0.5, cw * 0.22, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        });
+
+        // Beam over the three standing columns, broken at its right end.
+        const ex0 = x0 - cw * 0.3;
+        const ex1 = colX(2) + cw * 0.9;
+        const beamY = floor - full - w * 0.01;
+        const beamH = w * 0.032;
+        ctx.fillStyle = stone;
+        ctx.beginPath();
+        ctx.moveTo(ex0, beamY);
+        ctx.lineTo(ex0, beamY - beamH);
+        ctx.lineTo(ex1 - w * 0.01, beamY - beamH);
+        ctx.lineTo(ex1 + w * 0.012, beamY - beamH * 0.4);
+        ctx.lineTo(ex1 - w * 0.004, beamY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = shade;
+        ctx.fillRect(ex0, beamY - beamH * 0.3, ex1 - ex0 - w * 0.01, beamH * 0.3);
+
+        // What's left of the pediment.
+        const pTop = beamY - beamH;
+        const slope = (w * 0.09) / (cx - ex0);
+        const cutX = ex1 - w * 0.02;
+        ctx.fillStyle = stone;
+        ctx.beginPath();
+        ctx.moveTo(ex0 - w * 0.01, pTop);
+        ctx.lineTo(cutX, pTop);
+        ctx.lineTo(cutX - w * 0.012, pTop - slope * (cutX - ex0) * 0.6);
+        ctx.lineTo(cutX - w * 0.035, pTop - slope * (cutX - w * 0.035 - ex0));
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = moss;
+        ctx.beginPath();
+        ctx.ellipse(ex0 + (ex1 - ex0) * 0.35, pTop - slope * (ex1 - ex0) * 0.36, w * 0.03, w * 0.008, -Math.atan(slope), 0, Math.PI * 2);
+        ctx.fill();
+
+        // A fallen column and some rubble.
+        ctx.save();
+        ctx.translate(x0 + tw + w * 0.075, baseY - w * 0.006);
+        ctx.rotate(-0.1);
+        ctx.fillStyle = stone;
+        ctx.fillRect(-w * 0.07, -cw / 2, w * 0.14, cw);
+        ctx.fillStyle = shade;
+        ctx.fillRect(-w * 0.07, cw * 0.2, w * 0.14, cw * 0.3);
+        ctx.restore();
+        for (let i = 0; i < 4; i++) {
+            ctx.fillStyle = i % 2 ? stone : shade;
+            const bx = colX(3) + rand() * (tw * 0.42);
+            const bs = w * (0.012 + rand() * 0.014);
+            ctx.fillRect(bx, floor - bs, bs * 1.4, bs);
+        }
+
+        // Vines: hanging from the beam, winding up columns, spilling off the steps.
+        for (let i = 0; i < 6; i++) {
+            drawVine(ctx, ex0 + rand() * (ex1 - ex0), beamY - beamH * (rand() < 0.5 ? 1 : 0), w * (0.05 + rand() * 0.11), rand, depth, lw);
+        }
+        for (const i of [1, 4]) {
+            const x = colX(i);
+            const hh = full * heights[i];
+            ctx.strokeStyle = haze([44, 128, 60], depth);
+            ctx.lineWidth = lw * 1.2;
+            ctx.beginPath();
+            for (let yy = 0; yy <= hh; yy += 2) {
+                const vx = x + Math.sin(yy / (w * 0.016)) * cw * 0.5;
+                if (yy === 0) ctx.moveTo(vx, floor); else ctx.lineTo(vx, floor - yy);
+            }
+            ctx.stroke();
+            ctx.fillStyle = haze([96, 182, 88], depth);
+            for (let yy = 4; yy <= hh; yy += w * 0.022) {
+                ctx.beginPath();
+                ctx.ellipse(x + Math.sin(yy / (w * 0.016)) * cw * 0.6, floor - yy, lw * 1.6, lw, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        for (let i = 0; i < 4; i++) {
+            drawVine(ctx, x0 + rand() * tw, baseY - w * 0.03, w * (0.03 + rand() * 0.03), rand, depth, lw);
+        }
+    }
+
+    function islandSprite(rand, w, depth, kind) {
+        const k = KINDS[kind];
+        const h = w * k.aspect;            // height of the hanging rock
+        const pad = w * k.pad;             // headroom for whatever stands on top
+        const grassH = w * 0.085 * Math.sqrt(k.span);
+        const o = offscreen(w, pad + grassH * 2 + h * 0.9);
         const ctx = o.ctx;
         const top = pad;
-        const grassH = w * 0.085;
         const near = 1 - depth;
+        const cx = w / 2;
+        const rx = w * 0.5 * k.span;
+        const gy = top + grassH * 0.45;
+        const X = u => cx + u * rx;
+        const edgeY = u => gy + Math.sqrt(Math.max(0, 1 - u * u)) * grassH;
 
-        // Rocky underside: a jagged cone hanging below the grass.
+        if (k.boulders) {
+            for (const [bx, by, br] of [[0.1, 0.35, 0.075], [0.9, 0.12, 0.055]]) {
+                const px = w * bx, py = top + h * by, r = w * br;
+                ctx.fillStyle = haze([104, 86, 80], depth);
+                ctx.beginPath();
+                for (let i = 0; i < 7; i++) {
+                    const a = i / 7 * Math.PI * 2;
+                    const rr = r * (0.75 + rand() * 0.4);
+                    ctx.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr * 1.2);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.fillStyle = haze([74, 160, 84], depth);
+                ctx.beginPath();
+                ctx.ellipse(px, py - r * 0.8, r * 0.8, r * 0.3, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Rocky underside hanging below the grass.
         const rockPath = new Path2D();
-        rockPath.moveTo(w * 0.02, top + grassH * 0.4);
+        rockPath.moveTo(X(-0.96), top + grassH * 0.4);
         const steps = 11;
         const tip = 0.4 + rand() * 0.25;
+        const phase = rand() * Math.PI;
         for (let i = 1; i < steps; i++) {
             const t = i / steps;
-            const shape = t < tip ? t / tip : (1 - t) / (1 - tip);
-            const drop = Math.pow(shape, 0.75) * h * 0.74 * (0.8 + rand() * 0.25);
-            rockPath.lineTo(w * t + (rand() - 0.5) * w * 0.05, top + grassH + drop);
+            const shape = k.ridged
+                ? Math.pow(Math.sin(t * Math.PI), 0.35) * (0.5 + 0.5 * Math.abs(Math.sin(t * Math.PI * 2.5 + phase)))
+                : Math.pow(t < tip ? t / tip : (1 - t) / (1 - tip), 0.75);
+            const drop = shape * h * 0.74 * (0.8 + rand() * 0.25);
+            rockPath.lineTo(X(-0.96 + 1.92 * t) + (rand() - 0.5) * rx * 0.1, top + grassH + drop);
         }
-        rockPath.lineTo(w * 0.98, top + grassH * 0.4);
+        rockPath.lineTo(X(0.96), top + grassH * 0.4);
         rockPath.closePath();
 
         const rock = ctx.createLinearGradient(0, top, 0, top + h * 0.85);
@@ -354,101 +578,137 @@
 
         ctx.save();
         ctx.clip(rockPath);
-        // Strata.
         ctx.strokeStyle = `rgba(20, 10, 30, ${0.16 * near})`;
-        for (let k = 1; k <= 5; k++) {
-            let y = top + grassH + k * h * 0.11 + rand() * 6;
+        const bands = Math.ceil(h * 0.8 / (w * 0.12));
+        for (let b = 1; b <= bands; b++) {
+            let y = top + grassH + b * w * 0.12 + rand() * 6;
             ctx.lineWidth = 2 + rand() * 3;
             ctx.beginPath();
             ctx.moveTo(0, y);
             for (let x = 0; x <= w; x += w / 8) {
-                y += (rand() - 0.5) * h * 0.03;
+                y += (rand() - 0.5) * w * 0.03;
                 ctx.lineTo(x, y);
             }
             ctx.stroke();
         }
         // Sunlit on the right, in shadow on the left.
-        const light = ctx.createLinearGradient(0, 0, w, 0);
+        const light = ctx.createLinearGradient(X(-1), 0, X(1), 0);
         light.addColorStop(0, `rgba(0, 0, 30, ${0.3 * near})`);
         light.addColorStop(0.55, 'rgba(0, 0, 30, 0)');
         light.addColorStop(1, `rgba(255, 238, 205, ${0.22 * near})`);
         ctx.fillStyle = light;
-        ctx.fillRect(0, top, w, h);
+        ctx.fillRect(0, top, w, h + grassH * 2);
         ctx.restore();
 
         // Soil lip, then the grass cap with tufts hanging over its front edge.
-        const gy = top + grassH * 0.45;
         ctx.fillStyle = haze([98, 74, 58], depth);
         ctx.beginPath();
-        ctx.ellipse(w / 2, gy + grassH * 0.45, w * 0.49, grassH * 0.9, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, gy + grassH * 0.45, rx * 0.98, grassH * 0.9, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = haze([74, 160, 84], depth);
         ctx.beginPath();
-        ctx.ellipse(w / 2, gy, w / 2, grassH, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, gy, rx, grassH, 0, 0, Math.PI * 2);
         ctx.fill();
         for (let i = 0; i < 12; i++) {
             const u = -0.92 + (i / 11) * 1.84 + (rand() - 0.5) * 0.08;
-            const ex = w / 2 + u * (w / 2);
-            const ey = gy + Math.sqrt(Math.max(0, 1 - u * u)) * grassH;
-            const r = w * (0.022 + rand() * 0.02);
+            const r = rx * (0.044 + rand() * 0.04);
             ctx.beginPath();
-            ctx.ellipse(ex, ey, r, r * 1.3, 0, 0, Math.PI * 2);
+            ctx.ellipse(X(u), edgeY(u), r, r * 1.3, 0, 0, Math.PI * 2);
             ctx.fill();
         }
         ctx.fillStyle = haze([118, 200, 108], depth);
         ctx.beginPath();
-        ctx.ellipse(w * 0.55, gy - grassH * 0.2, w * 0.38, grassH * 0.55, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + rx * 0.1, gy - grassH * 0.2, rx * 0.76, grassH * 0.55, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Trees on the nearer islands.
-        if (depth < 0.75) {
-            const trees = 2 + Math.floor(rand() * 4);
-            for (let i = 0; i < trees; i++) {
-                const tx = w * (0.2 + rand() * 0.6);
-                const th = w * (0.09 + rand() * 0.09);
-                const ty = gy - grassH * 0.15;
-                const cr = th * 0.6;
-                ctx.fillStyle = haze([88, 66, 50], depth);
-                ctx.fillRect(tx - w * 0.008, ty - th, w * 0.016, th);
-                ctx.fillStyle = haze([40, 120, 66], depth);
-                ctx.beginPath();
-                ctx.arc(tx, ty - th, cr, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillStyle = haze([78, 168, 86], depth);
-                ctx.beginPath();
-                ctx.arc(tx + cr * 0.22, ty - th - cr * 0.22, cr * 0.68, 0, Math.PI * 2);
-                ctx.fill();
+        // A grassy rise on top of the hill island.
+        const mound = k.mound ? { x: cx - rx * 0.08, rx: rx * 0.62, ry: w * 0.15 } : null;
+        if (mound) {
+            ctx.fillStyle = haze([66, 150, 80], depth);
+            ctx.beginPath();
+            ctx.ellipse(mound.x, gy - grassH * 0.05, mound.rx, mound.ry, 0, Math.PI, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = haze([112, 194, 104], depth);
+            ctx.beginPath();
+            ctx.ellipse(mound.x + mound.rx * 0.15, gy - grassH * 0.05, mound.rx * 0.7, mound.ry * 0.8, 0, Math.PI * 1.05, Math.PI * 1.95);
+            ctx.fill();
+        }
+        const groundY = x => {
+            let y = gy - grassH * 0.15;
+            if (mound) {
+                const n = (x - mound.x) / mound.rx;
+                if (Math.abs(n) < 1) y -= mound.ry * Math.sqrt(1 - n * n) * 0.85;
             }
+            return y;
+        };
+
+        if (kind === 'temple') drawTemple(ctx, cx, gy - grassH * 0.05, w, depth, rand);
+
+        for (let i = 0; i < k.trees; i++) {
+            // The temple keeps the middle; its trees stand at either end.
+            const u = kind === 'temple'
+                ? (i % 2 ? 0.7 + rand() * 0.14 : -0.86 + rand() * 0.14)
+                : -0.6 + rand() * 1.2;
+            const th = k.tree === 'pine' ? w * (0.3 + rand() * 0.2) : w * (0.09 + rand() * 0.09);
+            drawTree(ctx, k.tree, X(u), groundY(X(u)), th, w, depth);
         }
 
-        // A thin waterfall off one edge, sometimes.
-        if (rand() < 0.6) {
-            const fx = w * (0.74 + rand() * 0.14);
-            const fall = ctx.createLinearGradient(0, top, 0, top + h);
-            fall.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-            fall.addColorStop(0.7, 'rgba(255, 255, 255, 0.25)');
-            fall.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            ctx.fillStyle = fall;
-            ctx.fillRect(fx, gy + grassH * 0.7, Math.max(2, w * 0.014), h);
+        // Vines trailing down the rock face.
+        for (let i = 0; i < k.vines; i++) {
+            const u = -0.85 + rand() * 1.7;
+            const len = Math.min(w * 0.5, h * (0.12 + rand() * 0.3));
+            drawVine(ctx, X(u), edgeY(u), len, rand, depth, Math.max(1, w * 0.008));
         }
-        return o;
+
+        // Waterfalls are drawn live (see drawFalls); the sprite only says where.
+        const falls = k.falls.map(f => ({
+            dx: X(f.u), dy: edgeY(f.u) - grassH * 0.15,
+            len: f.len * h, wd: Math.max(2.5, f.wd * w), phase: rand(),
+        }));
+        return Object.assign(o, { falls, pad, grassH, rockH: h });
     }
 
     function buildIslands() {
         const rand = rng(42);
         const layout = [
-            { x: 0.80, y: 0.22, w: 0.15, depth: 0.30 },
-            { x: 0.12, y: 0.16, w: 0.11, depth: 0.50 },
-            { x: 0.56, y: 0.56, w: 0.08, depth: 0.70 },
-            { x: 0.30, y: 0.70, w: 0.06, depth: 0.82 },
-            { x: 0.93, y: 0.66, w: 0.05, depth: 0.88 },
+            { kind: 'temple', x: 0.80, y: 0.13, w: 0.17, depth: 0.30 },
+            { kind: 'mesa',   x: 0.50, y: 0.05, w: 0.15, depth: 0.50 },
+            { kind: 'spire',  x: 0.57, y: 0.40, w: 0.05, depth: 0.66 },
+            { kind: 'hill',   x: 0.66, y: 0.60, w: 0.07, depth: 0.80 },
+            { kind: 'shard',  x: 0.06, y: 0.70, w: 0.05, depth: 0.88 },
         ];
+        // Clouds that cling: u across the island, v down its rock, size against its width.
+        const mistPlan = {
+            temple: [{ behind: true, u: -0.6, v: 0.3, size: 1.0 }, { u: 0.55, v: 0.7, size: 0.6 }],
+            spire: [{ u: 0.3, v: 0.55, size: 1.7 }],
+            hill: [{ behind: true, u: 0.55, v: 0.3, size: 1.1 }],
+            mesa: [{ u: -0.35, v: 1.0, size: 0.55 }],
+        };
+        const drifting = { temple: 0.2, mesa: 0.1, spire: 0.25 };
         const scale = Math.max(W, 700);
         islands = layout
-            .map(l => ({
-                sprite: islandSprite(rand, l.w * scale, l.depth),
-                x: l.x * W, y: l.y * H, depth: l.depth, phase: rand() * Math.PI * 2,
-            }))
+            .map(l => {
+                const sprite = islandSprite(rand, l.w * scale, l.depth, l.kind);
+                const rockTop = sprite.pad + sprite.grassH;
+                const mists = (mistPlan[l.kind] || []).map(m => {
+                    const cloud = cloudSprite(rand, Math.max(70, sprite.w * m.size));
+                    return {
+                        sprite: cloud, behind: !!m.behind, phase: rand() * Math.PI * 2,
+                        dx: m.u * sprite.w / 2,
+                        dy: rockTop + m.v * sprite.rockH - cloud.h * 0.6,
+                    };
+                });
+                // Clouds that drift past in front, and linger while they cross.
+                const drifters = l.kind in drifting ? [0].map(() => {
+                    const cloud = cloudSprite(rand, Math.max(110, sprite.w * 1.1));
+                    const base = 13 * (1 - l.depth * 0.5);
+                    return {
+                        sprite: cloud, x: rand() * W, base, v: base,
+                        dy: rockTop + drifting[l.kind] * sprite.rockH - cloud.h * 0.6,
+                    };
+                }) : [];
+                return { sprite, mists, drifters, x: l.x * W, y: l.y * H, depth: l.depth, phase: rand() * Math.PI * 2 };
+            })
             .sort((a, b) => b.depth - a.depth);
     }
 
@@ -457,6 +717,77 @@
         buildBank();
         buildClouds();
         buildIslands();
+    }
+
+    function drawFalls(falls, ox, oy, t, fade, still) {
+        for (const f of falls) {
+            const x = ox + f.dx, y0 = oy + f.dy;
+            // Spray around the column, then the column itself.
+            for (const [wide, alpha] of [[2.2, 0.22], [1, 0.95]]) {
+                const g = skyCtx.createLinearGradient(0, y0, 0, y0 + f.len);
+                g.addColorStop(0, `rgba(255, 255, 255, ${alpha * fade})`);
+                g.addColorStop(0.55, `rgba(240, 250, 255, ${alpha * 0.6 * fade})`);
+                g.addColorStop(1, 'rgba(240, 250, 255, 0)');
+                skyCtx.fillStyle = g;
+                skyCtx.fillRect(x - f.wd * wide / 2, y0, f.wd * wide, f.len);
+            }
+            // Brighter streaks running down it.
+            const run = still ? f.phase : t * 0.00045 + f.phase;
+            for (let i = 0; i < 6; i++) {
+                const p = (run + i / 6) % 1;
+                skyCtx.fillStyle = `rgba(255, 255, 255, ${(1 - p) * 0.9 * fade})`;
+                skyCtx.fillRect(x - f.wd * 0.42 + (i % 3) * f.wd * 0.3, y0 + p * f.len * 0.8, f.wd * 0.24, f.len * 0.1);
+            }
+            // Foam where it leaves the edge.
+            skyCtx.fillStyle = `rgba(255, 255, 255, ${fade})`;
+            skyCtx.beginPath();
+            skyCtx.ellipse(x, y0, f.wd * 0.85, f.wd * 0.4, 0, 0, Math.PI * 2);
+            skyCtx.fill();
+            // Mist where it thins out.
+            for (let i = 0; i < 3; i++) {
+                const pulse = still ? 0 : Math.sin(t * 0.0016 + f.phase * 9 + i * 2.1);
+                const r = f.wd * (2.4 + i * 0.9 + pulse * 0.4);
+                const mx = x + (i - 1) * f.wd * 0.9, my = y0 + f.len * (0.72 + i * 0.06);
+                const g = skyCtx.createRadialGradient(mx, my, 0, mx, my, r);
+                g.addColorStop(0, `rgba(255, 255, 255, ${0.4 * fade})`);
+                g.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                skyCtx.fillStyle = g;
+                skyCtx.fillRect(mx - r, my - r, r * 2, r * 2);
+            }
+        }
+    }
+
+    function drawIsland(isl, t, dt, still, lift) {
+        const s = isl.sprite;
+        const bob = still ? 0 : Math.sin(t * 0.0005 + isl.phase) * 5 * (1 - isl.depth * 0.6);
+        const ox = isl.x - s.w / 2;
+        const oy = isl.y + bob + lift(isl.depth);
+        const fade = 1 - isl.depth * 0.45;
+        const drawMist = m => {
+            const sway = still ? 0 : Math.sin(t * 0.0003 + m.phase) * s.w * 0.05;
+            skyCtx.globalAlpha = 0.9 * fade;
+            skyCtx.drawImage(m.sprite.c, isl.x + m.dx - m.sprite.w / 2 + sway, oy + m.dy, m.sprite.w, m.sprite.h);
+            skyCtx.globalAlpha = 1;
+        };
+
+        isl.mists.filter(m => m.behind).forEach(drawMist);
+        skyCtx.drawImage(s.c, ox, oy, s.w, s.h);
+        drawFalls(s.falls, ox, oy, t, fade, still);
+        isl.mists.filter(m => !m.behind).forEach(drawMist);
+
+        for (const d of isl.drifters) {
+            if (!still) {
+                // Slow right down while crossing the island, as if snagged on it.
+                const mid = d.x + d.sprite.w / 2;
+                const crossing = Math.abs(mid - isl.x) < s.w * 0.5 + d.sprite.w * 0.35;
+                d.v += ((crossing ? d.base * 0.12 : d.base) - d.v) * Math.min(1, dt * 1.5);
+                d.x += d.v * dt;
+                if (d.x > W) d.x = -d.sprite.w;
+            }
+            skyCtx.globalAlpha = 0.92 * fade;
+            skyCtx.drawImage(d.sprite.c, d.x, isl.y + lift(isl.depth) + d.dy, d.sprite.w, d.sprite.h);
+            skyCtx.globalAlpha = 1;
+        }
     }
 
     function drawSky(t, dt) {
@@ -478,7 +809,6 @@
         }
         skyCtx.globalAlpha = 1;
 
-        // Far clouds, then islands, then near clouds.
         const drawCloud = c => {
             if (!still) {
                 c.x += c.speed * dt;
@@ -488,11 +818,14 @@
             skyCtx.drawImage(c.sprite.c, c.x, c.y + lift(c.far) * 0.6, c.sprite.w, c.sprite.h);
             skyCtx.globalAlpha = 1;
         };
+
+        // Back to front. The flock is threaded through: each bird is drawn
+        // before the first island that is nearer than it, so it passes behind.
+        boidCursor = 0;
         clouds.filter(c => c.far >= 0.5).forEach(drawCloud);
         for (const isl of islands) {
-            const bob = still ? 0 : Math.sin(t * 0.0005 + isl.phase) * 5 * (1 - isl.depth * 0.6);
-            const s = isl.sprite;
-            skyCtx.drawImage(s.c, isl.x - s.w / 2, isl.y + bob + lift(isl.depth), s.w, s.h);
+            drawBoidsBeyond(isl.depth);
+            drawIsland(isl, t, dt, still, lift);
         }
         clouds.filter(c => c.far < 0.5).forEach(drawCloud);
     }
@@ -646,78 +979,97 @@
        ------------------------------------------------------------------ */
 
     let boids = [];
+    let boidCursor = 0;
     let ripples = [];
+    const ZD = 420;          // depth of the flock's airspace, in world units
+    const PERSP = 1.3;       // how much smaller the far end of it looks
+
+    // Project a boid from the world onto the screen.
+    function place(b) {
+        b.s = 1 / (1 + PERSP * b.z / ZD);
+        b.sx = W / 2 + (b.x - W / 2) * b.s;
+        b.sy = H / 2 + (b.y - H / 2) * b.s;
+    }
 
     function maybeBoid(s) {
         if (boids.length >= MAX_BOIDS || s.x < -50 || s.x > W + 50) return;
         const speed = Math.hypot(s.vx, s.vy) || 1;
         const cap = Math.min(1, boidMax() / speed);
-        boids.push({
+        // Born at the surface the night broke from, heading into the sky.
+        const b = {
             x: Math.min(Math.max(s.x, 10), W - 10),
             y: Math.min(Math.max(s.y, 10), H - 10),
+            z: Math.random() * 30,
             vx: s.vx * cap,
             vy: s.vy * cap,
+            vz: 30 + Math.random() * 90,
             heading: Math.atan2(s.vy, s.vx),
             size: 0.8 + Math.random() * 0.55,
             phase: Math.random() * Math.PI * 2,
             gold: Math.random() < 0.12,
-        });
+        };
+        place(b);
+        boids.push(b);
     }
 
     const boidMax = () => (reduceMotion.matches ? 45 : 150);
     const boidMin = () => (reduceMotion.matches ? 20 : 70);
 
     function updateBoids(dt) {
-        const SEE = 48, SEP = 18, MARGIN = 70, TURN = 420, FLEE = 110;
+        const SEE = 60, SEP = 20, MARGIN = 70, TURN = 420, FLEE = 110;
         const maxS = boidMax(), minS = boidMin();
 
-        // Spatial grid keeps neighbour lookups cheap.
+        // Spatial grid (on x and y) keeps neighbour lookups cheap.
         const grid = new Map();
-        const key = (x, y) => (Math.floor(x / SEE) << 16) ^ Math.floor(y / SEE);
+        const key = (gx, gy) => (gx << 16) ^ (gy & 0xffff);
         for (const b of boids) {
-            const k = key(b.x, b.y);
+            const k = key(Math.floor(b.x / SEE), Math.floor(b.y / SEE));
             if (!grid.has(k)) grid.set(k, []);
             grid.get(k).push(b);
         }
 
         for (const b of boids) {
-            let n = 0, ax = 0, ay = 0, cx = 0, cy = 0, sx = 0, sy = 0;
+            let n = 0, ax = 0, ay = 0, az = 0, cx = 0, cy = 0, cz = 0, sx = 0, sy = 0, sz = 0;
             const gx = Math.floor(b.x / SEE), gy = Math.floor(b.y / SEE);
             for (let i = -1; i <= 1; i++) {
                 for (let j = -1; j <= 1; j++) {
-                    const cell = grid.get(((gx + i) << 16) ^ (gy + j));
+                    const cell = grid.get(key(gx + i, gy + j));
                     if (!cell) continue;
                     for (const o of cell) {
                         if (o === b) continue;
-                        const dx = o.x - b.x, dy = o.y - b.y;
-                        const d2 = dx * dx + dy * dy;
+                        const dx = o.x - b.x, dy = o.y - b.y, dz = o.z - b.z;
+                        const d2 = dx * dx + dy * dy + dz * dz;
                         if (d2 > SEE * SEE) continue;
                         n++;
-                        ax += o.vx; ay += o.vy;
-                        cx += o.x; cy += o.y;
+                        ax += o.vx; ay += o.vy; az += o.vz;
+                        cx += o.x; cy += o.y; cz += o.z;
                         if (d2 < SEP * SEP && d2 > 0) {
                             const d = Math.sqrt(d2);
                             sx -= dx / d * (SEP - d);
                             sy -= dy / d * (SEP - d);
+                            sz -= dz / d * (SEP - d);
                         }
                     }
                 }
             }
 
-            let fx = 0, fy = 0;
+            let fx = 0, fy = 0, fz = 0;
             if (n) {
                 fx += (ax / n - b.vx) * 1.2 + (cx / n - b.x) * 0.9 + sx * 9;
                 fy += (ay / n - b.vy) * 1.2 + (cy / n - b.y) * 0.9 + sy * 9;
+                fz += (az / n - b.vz) * 1.2 + (cz / n - b.z) * 0.9 + sz * 9;
             }
 
-            // Stay on screen by turning, not by teleporting.
-            if (b.x < MARGIN) fx += TURN;
-            if (b.x > W - MARGIN) fx -= TURN;
-            if (b.y < MARGIN) fy += TURN;
-            if (b.y > H - MARGIN) fy -= TURN;
+            // Stay in view by turning, not by teleporting.
+            if (b.sx < MARGIN) fx += TURN;
+            if (b.sx > W - MARGIN) fx -= TURN;
+            if (b.sy < MARGIN) fy += TURN;
+            if (b.sy > H - MARGIN) fy -= TURN;
+            if (b.z < 30) fz += TURN * 0.5;
+            if (b.z > ZD - 30) fz -= TURN * 0.5;
 
             // Shy of the cursor.
-            const px = b.x - pointer.x, py = b.y - pointer.y;
+            const px = b.sx - pointer.x, py = b.sy - pointer.y;
             const pd = Math.hypot(px, py);
             if (pd < FLEE && pd > 0) {
                 fx += px / pd * (FLEE - pd) * 14;
@@ -726,12 +1078,17 @@
 
             b.vx += fx * dt;
             b.vy += fy * dt;
-            const sp = Math.hypot(b.vx, b.vy) || 1;
+            b.vz += fz * dt;
+            const sp = Math.hypot(b.vx, b.vy, b.vz) || 1;
             const clamped = Math.min(maxS, Math.max(minS, sp));
             b.vx *= clamped / sp;
             b.vy *= clamped / sp;
+            // Mostly across the view; never straight at it or away from it.
+            b.vz = Math.max(-clamped * 0.5, Math.min(clamped * 0.5, b.vz * clamped / sp));
             b.x += b.vx * dt;
             b.y += b.vy * dt;
+            b.z = Math.max(0, Math.min(ZD, b.z + b.vz * dt));
+            place(b);
 
             // Ease the heading, so a jostled boid doesn't flicker.
             let turn = Math.atan2(b.vy, b.vx) - b.heading;
@@ -739,41 +1096,50 @@
             b.heading += turn * Math.min(1, dt * 10);
             b.phase += dt * (7 + clamped * 0.06);
         }
+        // Farthest first, ready to be drawn back to front.
+        boids.sort((p, q) => q.z - p.z);
     }
 
-    function drawBoids() {
-        for (const b of boids) {
-            // Wings beat: the silhouette's span opens and closes.
-            const span = 1.4 + 3.6 * Math.abs(Math.sin(b.phase));
-            skyCtx.save();
-            skyCtx.translate(b.x, b.y);
-            skyCtx.rotate(b.heading);
-            skyCtx.scale(b.size, b.size);
-            skyCtx.beginPath();
-            skyCtx.moveTo(6.5, 0);
-            skyCtx.lineTo(1, 1.1);
-            skyCtx.lineTo(-2.2, span);
-            skyCtx.lineTo(-1.6, 1);
-            skyCtx.lineTo(-5.5, 0);
-            skyCtx.lineTo(-1.6, -1);
-            skyCtx.lineTo(-2.2, -span);
-            skyCtx.lineTo(1, -1.1);
-            skyCtx.closePath();
-            skyCtx.fillStyle = NIGHT;
-            skyCtx.fill();
-            if (b.gold) {
-                skyCtx.strokeStyle = 'rgba(212, 175, 55, 0.95)';
-                skyCtx.lineWidth = 0.9;
-                skyCtx.stroke();
-            }
-            skyCtx.restore();
+    function drawBoid(b) {
+        const d = b.z / ZD;
+        // Wings beat: the silhouette's span opens and closes.
+        const span = 1.4 + 3.6 * Math.abs(Math.sin(b.phase));
+        const k = b.size * b.s * 1.4;
+        skyCtx.save();
+        skyCtx.translate(b.sx, b.sy);
+        skyCtx.rotate(b.heading);
+        skyCtx.scale(k, k);
+        skyCtx.beginPath();
+        skyCtx.moveTo(6.5, 0);
+        skyCtx.lineTo(1, 1.1);
+        skyCtx.lineTo(-2.2, span);
+        skyCtx.lineTo(-1.6, 1);
+        skyCtx.lineTo(-5.5, 0);
+        skyCtx.lineTo(-1.6, -1);
+        skyCtx.lineTo(-2.2, -span);
+        skyCtx.lineTo(1, -1.1);
+        skyCtx.closePath();
+        // Distance fades the night-black toward sky blue.
+        const m = d * 0.55;
+        skyCtx.fillStyle = `rgb(${Math.round(10 + 105 * m)}, ${Math.round(10 + 150 * m)}, ${Math.round(10 + 200 * m)})`;
+        skyCtx.fill();
+        if (b.gold) {
+            skyCtx.strokeStyle = `rgba(212, 175, 55, ${0.95 - d * 0.4})`;
+            skyCtx.lineWidth = 0.9;
+            skyCtx.stroke();
         }
+        skyCtx.restore();
+    }
+
+    // Draw the birds that are farther away than this depth (0 near .. 1 far).
+    function drawBoidsBeyond(depth) {
+        while (boidCursor < boids.length && boids[boidCursor].z / ZD > depth) drawBoid(boids[boidCursor++]);
     }
 
     function scatter(x, y) {
         ripples.push({ x, y, t0: performance.now() });
         for (const b of boids) {
-            const dx = b.x - x, dy = b.y - y;
+            const dx = b.sx - x, dy = b.sy - y;
             const d = Math.hypot(dx, dy);
             if (d < 170 && d > 0) {
                 b.vx += dx / d * 420;
@@ -852,6 +1218,7 @@
         const dtMs = Math.min(50, t - (last || t));
         last = t;
         const dt = dtMs / 1000;
+        updateBoids(dt);
         drawSky(t, dt);
         if (shards.length) {
             const alive = updateShards(dtMs);
@@ -859,8 +1226,7 @@
             if (!alive) shards = [];
         }
         drawFlash(t);
-        updateBoids(dt);
-        drawBoids();
+        drawBoidsBeyond(-1);    // whoever is nearer than every island
         drawRipples(t);
         if (mending && drawMend(t)) { finishMend(); return; }
         rafId = requestAnimationFrame(frame);
@@ -925,10 +1291,6 @@
                 buildSky();
                 impact.x = Math.min(impact.x, W);
                 impact.y = Math.min(impact.y, H);
-                for (const b of boids) {
-                    b.x = Math.min(b.x, W - 10);
-                    b.y = Math.min(b.y, H - 10);
-                }
             }
         }, 120);
     });
