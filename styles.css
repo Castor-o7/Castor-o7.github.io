@@ -803,3 +803,83 @@ a:focus-visible {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--accent);
 }
+
+/* ============================================
+   EASTER EGG — crack the night (sky.js)
+   ============================================ */
+
+.egg-layer {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+}
+
+.egg-cracks {
+    z-index: 0;
+}
+
+.egg-sky {
+    z-index: -1;
+    display: none;
+}
+
+body.sky-broken {
+    background: transparent;
+}
+
+body.sky-broken .egg-sky {
+    display: block;
+}
+
+/* Keep the text readable once the sky shows through. */
+.hero-content,
+.section,
+footer {
+    transition: background-color 0.9s ease 0.5s, box-shadow 0.9s ease 0.5s;
+}
+
+body.sky-broken .section,
+body.sky-broken footer {
+    background-color: rgba(10, 10, 10, 0.82);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+body.sky-broken .hero-content {
+    background-color: rgba(10, 10, 10, 0.82);
+    box-shadow: 0 0 0 2rem rgba(10, 10, 10, 0.82);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+body.sky-broken nav {
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.9), rgba(10, 10, 10, 0));
+}
+
+.sky-patch {
+    position: fixed;
+    left: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 200;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: rgba(10, 10, 10, 0.85);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+}
+
+.sky-patch:hover,
+.sky-patch:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.sky-patch[hidden] {
+    display: none;
+}
