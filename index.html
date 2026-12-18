@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Josh D. — Code Detective</title>
-    <meta name="description" content="Josh Davis: security research, embedded systems, and the occasional game. Case files, toolkit, and contact.">
+    <meta name="description" content="Josh Davis builds tools that make it easier to tell stories with technology, then uses them to tell his own: agent workflow tools, games, music software, and a news desk that asks &quot;What is…?&quot;">
     <meta property="og:title" content="Josh D. — Code Detective">
-    <meta property="og:description" content="Security research, embedded systems, and the occasional game.">
+    <meta property="og:description" content="Tools for telling stories with technology, and the stories told with them.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://castor-o7.github.io/">
     <meta name="theme-color" content="#0a0a0a">
@@ -29,7 +29,8 @@
                 <a href="#about">About</a>
                 <a href="#cases">Cases</a>
                 <a href="#after-hours">After Hours</a>
-                <a href="#skills">Skills</a>
+                <a href="#dispatches">Dispatches</a>
+                <a href="#archive">Archive</a>
                 <a href="#contact">Contact</a>
             </div>
         </div>
@@ -40,12 +41,12 @@
             <p class="tagline">Code Detective</p>
             <h1>Josh D.</h1>
             <p class="subtitle">
-                Poring over documentation and binaries.<br>
-                Engineering elegant solutions in a fast-paced world.
+                I build tools that make it easier to tell stories with technology,
+                then I use them to tell mine.
             </p>
             <div class="hero-cta">
                 <a href="#cases" class="btn btn-primary">View Cases</a>
-                <a href="#contact" class="btn btn-secondary">Get in Touch</a>
+                <a href="#dispatches" class="btn btn-secondary">Read Dispatches</a>
             </div>
         </div>
         <div class="hero-art">
@@ -67,13 +68,15 @@
             </div>
             <div class="about-content">
                 <p class="lead">
-                    B.S. Computer Science with University Honors. I approach code like a case file —
-                    every bug leaves a trace, every system tells a story.
+                    Everywhere I go, I'm asking &ldquo;What is&hellip;?&rdquo; My work is about one
+                    answer to that question: technology as a way to make storytelling accessible.
                 </p>
                 <p>
-                    My investigations span the stack: from embedded firmware running on microcontrollers
-                    to distributed systems orchestrated in the cloud. I specialize in security research,
-                    systems programming, and building tools that reveal what's hidden in the data.
+                    I make video, music, and games, and I write the software that makes making them
+                    easier, for me first and then for anyone who wants it, free on GitHub. I came to
+                    computer science after a whole first career, so I bring the tools, the creative
+                    work, and the research that ties them together. Every case here is part of the
+                    same investigation.
                 </p>
                 <p class="thesis">
                     <span class="thesis-label">Honors Thesis &middot; Portland State University, 2026</span>
@@ -85,16 +88,16 @@
                 </p>
                 <div class="about-stats">
                     <div class="stat">
-                        <span class="stat-value">Full-Stack</span>
-                        <span class="stat-label">Systems to Web</span>
+                        <span class="stat-value">Tools</span>
+                        <span class="stat-label">Creative Workflow</span>
                     </div>
                     <div class="stat">
-                        <span class="stat-value">Security</span>
-                        <span class="stat-label">Research Focus</span>
+                        <span class="stat-value">Games &amp; Music</span>
+                        <span class="stat-label">Made With Them</span>
                     </div>
                     <div class="stat">
-                        <span class="stat-value">Embedded</span>
-                        <span class="stat-label">IoT & Hardware</span>
+                        <span class="stat-value">Dispatches</span>
+                        <span class="stat-label">Written About Them</span>
                     </div>
                 </div>
             </div>
@@ -103,37 +106,80 @@
         <section id="cases" class="section">
             <div class="section-header">
                 <span class="section-number">02</span>
-                <h2>Case Files</h2>
+                <h2>Open Cases</h2>
             </div>
-            <div class="cases-grid">
+            <p class="section-intro">
+                The work I care most about right now. They feed each other: the Yggdrasil Suite is how
+                I build, and DiscoSim is what I'm building with it.
+            </p>
 
+            <article class="case-card case-feature">
+                <div class="case-number">001 &middot; The Yggdrasil Suite</div>
+                <h3>Your coding sprint, as a trip through the cosmos</h3>
+                <p>
+                    Running a team of AI agents through a big task is powerful, but it's easy to lose
+                    focus. The Yggdrasil Suite turns that work into a voyage: your desktop becomes the
+                    cockpit of a 90s anime starship, and the agents underneath coordinate, report, and
+                    prove their progress, so the engineer flying it can stay engaged and in control.
+                </p>
+                <div class="suite-grid">
+                    <a class="suite-part" href="https://github.com/Castor-o7/YggdrasilSystem" target="_blank" rel="noopener">
+                        <span class="suite-name">YggdrasilSystem</span>
+                        <span class="suite-desc">The cockpit. A Godot overlay on your desktop: an astrolabe task tree that whirls as windows open and close, a glyph-core clock, and a Voyage mode that drifts through scenes while you work.</span>
+                    </a>
+                    <a class="suite-part" href="https://github.com/Castor-o7/NERViewer" target="_blank" rel="noopener">
+                        <span class="suite-name">NERViewer</span>
+                        <span class="suite-desc">The instruments. A loud little system monitor that runs on its own or docks into the cockpit HUD. macOS and Linux.</span>
+                    </a>
+                    <a class="suite-part" href="https://github.com/Castor-o7/rally" target="_blank" rel="noopener">
+                        <span class="suite-name">Rally</span>
+                        <span class="suite-desc">The ledger. A hash-chained record of what each agent team claimed, what evidence backs it, and who's blocked on whom. Built to save tokens and keep everyone honest. Rust + Postgres.</span>
+                    </a>
+                    <a class="suite-part" href="https://github.com/Castor-o7/marshal" target="_blank" rel="noopener">
+                        <span class="suite-name">Marshal</span>
+                        <span class="suite-desc">The radio. Lets Claude Code, Codex, and other agent sessions find and message each other across machines. My fork of ignition-is-go/marshal, which succeeded my own Muster.</span>
+                    </a>
+                </div>
+                <div class="case-tags">
+                    <span>Godot</span>
+                    <span>Rust</span>
+                    <span>Swift</span>
+                    <span>Postgres</span>
+                    <span>MCP</span>
+                    <span>Multi-Agent</span>
+                </div>
+            </article>
+
+            <div class="cases-grid">
                 <article class="case-card">
-                    <div class="case-number">001</div>
-                    <h3>Carputer GPS Tracker</h3>
+                    <div class="case-number">002 &middot; <span class="status">In Development</span></div>
+                    <h3>DiscoSim</h3>
+                    <div class="media-slot" role="img" aria-label="DiscoSim screenshots coming soon">
+                        <span>Screenshots coming soon</span>
+                    </div>
                     <p>
-                        GPS tracking system on a Raspberry Pi 4, built by a capstone team of eight.
-                        Streams position in real time, shares location over APRS amateur radio with no
-                        cell network, and uses PostGIS to detect roads never driven before.
-                        SmartBeaconing cuts GPS storage by roughly 80%. The subject of my honors thesis.
+                        A nightclub tycoon game. Start with a tiny hole in the wall, renovate it, book the
+                        right nights, and build your cred across the city until you're running the
+                        multistory disco palace of your dreams.
+                    </p>
+                    <p>
+                        Built with the Yggdrasil Suite, with an original house soundtrack in the works.
                     </p>
                     <div class="case-tags">
-                        <span>Python</span>
-                        <span>FastAPI</span>
-                        <span>Svelte</span>
-                        <span>PostGIS</span>
-                        <span>Docker</span>
+                        <span>Game</span>
+                        <span>Tycoon</span>
+                        <span>Original Music</span>
                     </div>
-                    <a href="https://pdxscholar.library.pdx.edu/cgi/viewcontent.cgi?article=3092&amp;context=honorstheses" class="case-link" target="_blank" rel="noopener">Read the thesis</a>
                 </article>
 
                 <article class="case-card">
-                    <div class="case-number">002</div>
+                    <div class="case-number">003</div>
                     <h3>CarChomp</h3>
                     <p>
-                        A from-scratch solo take on the carputer: a Raspberry Pi car computer that
-                        records your drives and tells you when you're on a road you've never driven.
-                        Rust daemon reading GPS and APRS radio into PostGIS, with an offline map UI
-                        for the touchscreen.
+                        After our capstone team of eight built a carputer, I went back and rebuilt it
+                        solo, from scratch, in Rust. A Raspberry Pi car computer that records your drives
+                        and tells you when you're on a road you've never driven: GPS and APRS radio into
+                        PostGIS, SmartBeaconing, and an offline map UI for the touchscreen.
                     </p>
                     <div class="case-tags">
                         <span>Rust</span>
@@ -143,82 +189,6 @@
                     </div>
                     <a href="https://github.com/Castor-o7/CarChomp" class="case-link" target="_blank" rel="noopener">View source</a>
                 </article>
-
-                <article class="case-card">
-                    <div class="case-number">003</div>
-                    <h3>CTF Swiss Army Knife</h3>
-                    <p>
-                        LangGraph agent for solving Capture The Flag challenges. Chains encoding tools,
-                        radare2 binary analysis, file inspection, and web requests on its own until
-                        it finds the flag.
-                    </p>
-                    <div class="case-tags">
-                        <span>LangGraph</span>
-                        <span>Radare2</span>
-                        <span>CTF</span>
-                    </div>
-                </article>
-
-                <article class="case-card">
-                    <div class="case-number">004</div>
-                    <h3>LoRa Packet Sniffer</h3>
-                    <p>
-                        IoT security research tool. CircuitPython firmware captures LoRa radio packets
-                        and streams them in PCAP-NG format over a second serial port for Wireshark analysis.
-                    </p>
-                    <div class="case-tags">
-                        <span>CircuitPython</span>
-                        <span>LoRa</span>
-                        <span>Wireshark</span>
-                    </div>
-                </article>
-
-                <article class="case-card">
-                    <div class="case-number">005</div>
-                    <h3>Reputation Paradox Detector</h3>
-                    <p>
-                        Threat intel aggregator that cross-references VirusTotal, AbuseIPDB, GreyNoise,
-                        and OTX for the same IP. An attacker can game one reputation system, rarely all
-                        of them: the disagreements are the evidence.
-                    </p>
-                    <div class="case-tags">
-                        <span>Python</span>
-                        <span>Threat Intel</span>
-                        <span>OSINT</span>
-                    </div>
-                </article>
-
-                <article class="case-card">
-                    <div class="case-number">006</div>
-                    <h3>Panoptes</h3>
-                    <p>
-                        Agentic network traffic analyzer. Captures packets with Scapy, reads Suricata
-                        alerts, keeps history in SQLite, and writes a plain-language morning digest
-                        explaining what happened on the wire and why traffic was blocked.
-                    </p>
-                    <div class="case-tags">
-                        <span>Python</span>
-                        <span>Scapy</span>
-                        <span>Suricata</span>
-                        <span>MCP</span>
-                    </div>
-                </article>
-
-                <article class="case-card">
-                    <div class="case-number">007</div>
-                    <h3>NOAA Storm Events Map</h3>
-                    <p>
-                        Weather data visualization over 1.9 million NOAA storm events from 1950 to 2024.
-                        Interactive map with filtering, backed by PostgreSQL and a FastAPI service.
-                    </p>
-                    <div class="case-tags">
-                        <span>Python</span>
-                        <span>FastAPI</span>
-                        <span>PostgreSQL</span>
-                        <span>Folium</span>
-                    </div>
-                </article>
-
             </div>
         </section>
 
@@ -228,12 +198,45 @@
                 <h2>After Hours</h2>
             </div>
             <p class="section-intro">
-                Games and simulations, built for the fun of it. The ones marked open run right here in your browser.
+                Music, games, and simulations. The ones marked open run right here in your browser.
             </p>
             <div class="cases-grid">
 
                 <article class="case-card">
                     <div class="case-number">A01</div>
+                    <h3>Songlr</h3>
+                    <p>
+                        Learn a language by transcribing songs, one line at a time. Paste a YouTube link
+                        and Songlr finds the lyrics and timings, scores you forgivingly, gives hints when
+                        a line won't come, and brings back the lines you missed. Nothing leaves your browser.
+                    </p>
+                    <div class="case-tags">
+                        <span>JavaScript</span>
+                        <span>Language Learning</span>
+                        <span>Music</span>
+                    </div>
+                    <a href="https://castor-o7.github.io/Songlr/" class="case-link">Open Songlr</a>
+                </article>
+
+                <article class="case-card">
+                    <div class="case-number">A02</div>
+                    <h3>Muzak Visualizer</h3>
+                    <img class="case-media" src="assets/muzak-visualizer.jpg" alt="A frame from the visualizer: glowing star systems inside a nebula" width="1280" height="720" loading="lazy">
+                    <p>
+                        A camera flies through a constellation of star systems that react to the song.
+                        Each star follows a frequency band, rings pulse with the bassline, and the camera
+                        swoops in on every drop. Nothing strobes or shakes. Plays live or renders to MP4.
+                    </p>
+                    <div class="case-tags">
+                        <span>C++</span>
+                        <span>OpenGL</span>
+                        <span>SDL2</span>
+                    </div>
+                    <a href="https://github.com/Castor-o7/muzak-visualizer" class="case-link" target="_blank" rel="noopener">View source</a>
+                </article>
+
+                <article class="case-card">
+                    <div class="case-number">A03</div>
                     <h3>Boids</h3>
                     <p>
                         Flocking simulation after Craig Reynolds: separation, alignment, and cohesion,
@@ -248,7 +251,7 @@
                 </article>
 
                 <article class="case-card">
-                    <div class="case-number">A02</div>
+                    <div class="case-number">A04</div>
                     <h3>Falling Sand</h3>
                     <p>
                         Particle sandbox. Hold the mouse down to pour sand and watch it pile up.
@@ -262,7 +265,7 @@
                 </article>
 
                 <article class="case-card">
-                    <div class="case-number">A03</div>
+                    <div class="case-number">A05</div>
                     <h3>Asteroids</h3>
                     <p>
                         The arcade classic, rebuilt as a React app drawing with p5.
@@ -276,7 +279,7 @@
                 </article>
 
                 <article class="case-card">
-                    <div class="case-number">A04</div>
+                    <div class="case-number">A06</div>
                     <h3>Connect Four AI</h3>
                     <p>
                         Game-playing agents pitted against each other on an immutable board:
@@ -293,41 +296,101 @@
             </div>
         </section>
 
-        <section id="skills" class="section">
+        <section id="dispatches" class="section">
             <div class="section-header">
                 <span class="section-number">04</span>
+                <h2>Dispatches</h2>
+            </div>
+            <article class="case-card case-feature">
+                <div class="case-number">What Works? News Center</div>
+                <h3>&ldquo;What is&hellip;?&rdquo;</h3>
+                <p>
+                    My news desk, where I chase down a question, cite everything I can, and say what I
+                    actually think. Everyday solutions, out-of-the-ordinary situations, and a Storm Desk
+                    covering 75 years of NOAA storm records. Each &ldquo;What is&hellip;?&rdquo; story
+                    starts as an article and becomes a video.
+                </p>
+                <a href="https://whatworksnews.net/" class="case-link" target="_blank" rel="noopener">Visit whatworksnews.net</a>
+            </article>
+        </section>
+
+        <section id="archive" class="section">
+            <div class="section-header">
+                <span class="section-number">05</span>
+                <h2>Closed Cases</h2>
+            </div>
+            <p class="section-intro">
+                Earlier investigations, mostly in security, embedded systems, and data.
+            </p>
+            <div class="archive-list">
+                <div class="archive-item">
+                    <h4>Carputer GPS Tracker</h4>
+                    <p>Capstone team of eight: a Raspberry Pi 4 GPS tracker with real-time streaming, APRS location sharing with no cell network, and PostGIS detection of never-driven roads. SmartBeaconing cut GPS storage by roughly 80%. The subject of my honors thesis.</p>
+                    <span class="archive-tags">Python · FastAPI · Svelte · PostGIS · Docker</span>
+                </div>
+                <div class="archive-item">
+                    <h4><a href="https://github.com/Castor-o7/ParadoxDetector" target="_blank" rel="noopener">Reputation Paradox Detector</a></h4>
+                    <p>Cross-references VirusTotal, AbuseIPDB, GreyNoise, and OTX for the same IP. An attacker can game one reputation system, rarely all of them: the disagreements are the evidence.</p>
+                    <span class="archive-tags">Python · Threat Intel · OSINT · MCP</span>
+                </div>
+                <div class="archive-item">
+                    <h4>Panoptes</h4>
+                    <p>Agentic network traffic analyzer. Scapy capture, Suricata alerts, SQLite history, and a plain-language morning digest of what happened on the wire.</p>
+                    <span class="archive-tags">Python · Scapy · Suricata · MCP</span>
+                </div>
+                <div class="archive-item">
+                    <h4>CTF Swiss Army Knife</h4>
+                    <p>LangGraph agent that solves Capture The Flag challenges by chaining encoding tools, radare2 binary analysis, file inspection, and web requests until it finds the flag.</p>
+                    <span class="archive-tags">LangGraph · Radare2 · CTF</span>
+                </div>
+                <div class="archive-item">
+                    <h4>LoRa Packet Sniffer</h4>
+                    <p>CircuitPython firmware that captures LoRa radio packets and streams them as PCAP-NG over a second serial port for Wireshark.</p>
+                    <span class="archive-tags">CircuitPython · LoRa · Wireshark</span>
+                </div>
+                <div class="archive-item">
+                    <h4>NOAA Storm Events Map</h4>
+                    <p>Interactive map over 1.9 million NOAA storm events from 1950 to 2024, backed by PostgreSQL and FastAPI. It lives on as the Storm Desk at What Works?</p>
+                    <span class="archive-tags">Python · FastAPI · PostgreSQL · Folium</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="section">
+            <div class="section-header">
+                <span class="section-number">06</span>
                 <h2>Toolkit</h2>
             </div>
             <div class="skills-content">
                 <div class="skill-category">
                     <h4>Languages</h4>
                     <ul>
+                        <li>Rust</li>
                         <li>Python</li>
                         <li>C / C++</li>
-                        <li>Rust</li>
                         <li>JavaScript / TypeScript</li>
-                        <li>SQL</li>
-                        <li>Bash</li>
+                        <li>GDScript / Swift</li>
+                        <li>SQL / Bash</li>
                     </ul>
                 </div>
                 <div class="skill-category">
-                    <h4>Systems & Security</h4>
+                    <h4>Creative &amp; Agentic</h4>
                     <ul>
-                        <li>Network Analysis (Scapy, Wireshark)</li>
-                        <li>Embedded Systems (ESP32, CircuitPython)</li>
-                        <li>Linux Systems Programming</li>
-                        <li>Docker & Containerization</li>
-                        <li>IoT Protocols (LoRa, APRS)</li>
+                        <li>Godot Engine</li>
+                        <li>OpenGL / SDL2 / p5.js</li>
+                        <li>Multi-Agent Workflows</li>
+                        <li>MCP Servers</li>
+                        <li>Audio Analysis &amp; Visualization</li>
                     </ul>
                 </div>
                 <div class="skill-category">
-                    <h4>Web & Data</h4>
+                    <h4>Systems &amp; Data</h4>
                     <ul>
-                        <li>React / Frontend</li>
-                        <li>FastAPI / Flask</li>
-                        <li>PostgreSQL / ChromaDB</li>
-                        <li>LangChain / RAG Systems</li>
-                        <li>CI/CD & Infrastructure</li>
+                        <li>PostgreSQL / PostGIS</li>
+                        <li>FastAPI / Svelte / React</li>
+                        <li>Embedded (Raspberry Pi, ESP32)</li>
+                        <li>Network Analysis &amp; Security</li>
+                        <li>Docker &amp; CI/CD</li>
                     </ul>
                 </div>
             </div>
@@ -335,12 +398,12 @@
 
         <section id="contact" class="section section-contact">
             <div class="section-header">
-                <span class="section-number">05</span>
+                <span class="section-number">07</span>
                 <h2>Open a Case</h2>
             </div>
             <div class="contact-content">
                 <p class="lead">
-                    Got a problem that needs solving? Let's talk.
+                    Got a question worth investigating, or something worth building? Let's talk.
                 </p>
                 <div class="contact-links">
                     <a href="mailto:joshdbinary@gmail.com" class="contact-link">
@@ -350,6 +413,10 @@
                     <a href="https://github.com/Castor-o7" class="contact-link" target="_blank" rel="noopener">
                         <span class="contact-label">GitHub</span>
                         <span class="contact-value">github.com/Castor-o7</span>
+                    </a>
+                    <a href="https://whatworksnews.net/" class="contact-link" target="_blank" rel="noopener">
+                        <span class="contact-label">News Desk</span>
+                        <span class="contact-value">whatworksnews.net</span>
                     </a>
                     <a href="https://www.linkedin.com/in/joshua-davis-1a730737b/" class="contact-link" target="_blank" rel="noopener">
                         <span class="contact-label">LinkedIn</span>
@@ -361,7 +428,7 @@
     </main>
 
     <footer>
-        <p>&copy; 2026 Josh D. — All cases closed.</p>
+        <p>&copy; 2026 Josh D. — Cases still open.</p>
     </footer>
 
     <script src="script.js"></script>

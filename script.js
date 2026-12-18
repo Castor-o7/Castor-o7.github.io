@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
 function initScrollReveal() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const reveals = document.querySelectorAll('.case-card, .skill-category, .section-header');
+    const reveals = document.querySelectorAll('.case-card, .skill-category, .section-header, .archive-item');
     
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {

@@ -418,6 +418,151 @@ nav {
     margin: -1.5rem 0 2.5rem;
 }
 
+/* Featured (full-width) case */
+
+.case-feature {
+    margin-bottom: 2rem;
+}
+
+.case-feature > p {
+    max-width: 760px;
+}
+
+.suite-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.suite-part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color 0.3s ease;
+}
+
+.suite-part:hover,
+.suite-part:focus-visible {
+    border-color: var(--accent);
+}
+
+.suite-name {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--accent);
+}
+
+.suite-name::after {
+    content: ' \2197';
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+}
+
+.suite-desc {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.status {
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 0.1rem 0.5rem;
+}
+
+.media-slot,
+.case-media {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+}
+
+.case-media {
+    height: auto;
+    object-fit: cover;
+}
+
+.media-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        repeating-linear-gradient(45deg, transparent 0 12px, var(--accent-dim) 12px 13px),
+        var(--bg);
+}
+
+.media-slot span {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--bg);
+    padding: 0.4rem 0.8rem;
+}
+
+/* Archive (closed cases) */
+
+.archive-list {
+    border-top: 1px solid var(--border);
+}
+
+.archive-item {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0.25rem 2rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.archive-item h4 {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 400;
+    grid-row: span 2;
+}
+
+.archive-item h4 a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+}
+
+.archive-item h4 a:hover {
+    color: var(--accent);
+}
+
+.archive-item p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+}
+
+.archive-tags {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+
+@media (max-width: 700px) {
+    .suite-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .archive-item {
+        grid-template-columns: 1fr;
+    }
+
+    .archive-item h4 {
+        grid-row: auto;
+    }
+}
+
 /* ============================================
    SKILLS
    ============================================ */
