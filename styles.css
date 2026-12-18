@@ -833,29 +833,71 @@ body.sky-broken .egg-sky {
     display: block;
 }
 
-/* Keep the text readable once the sky shows through. */
-.hero-content,
-.section,
-footer {
-    transition: background-color 0.9s ease 0.5s, box-shadow 0.9s ease 0.5s;
+/* Once the sky shows through, each block of text keeps a soft-edged piece of
+   the night behind it, so it stays readable. No backdrop blur: it can't be
+   feathered, and leaves a hard edge inside the soft one. */
+.hero-content {
+    position: relative;
 }
 
-body.sky-broken .section,
-body.sky-broken footer {
-    background-color: rgba(10, 10, 10, 0.82);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+.hero-content::before,
+.section::before,
+footer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: rgba(10, 10, 10, 0.88);
+    opacity: 0;
+    transition: opacity 0.4s ease;
 }
 
-body.sky-broken .hero-content {
-    background-color: rgba(10, 10, 10, 0.82);
-    box-shadow: 0 0 0 2rem rgba(10, 10, 10, 0.82);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
+.section::before {
+    -webkit-mask-image: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
+    mask-image: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
+}
+
+.hero-content::before {
+    inset: -3.5rem -1.5rem -3.5rem -3.5rem;
+    -webkit-mask-image:
+        linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent),
+        linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+        linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent),
+        linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
+    mask-composite: intersect;
+}
+
+body.sky-broken .hero-content::before,
+body.sky-broken .section::before,
+body.sky-broken footer::before {
+    opacity: 1;
+    transition: opacity 0.9s ease 0.5s;
+}
+
+nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.75), rgba(10, 10, 10, 0));
+    opacity: 0;
+    transition: opacity 0.4s ease;
 }
 
 body.sky-broken nav {
-    background: linear-gradient(to bottom, rgba(10, 10, 10, 0.9), rgba(10, 10, 10, 0));
+    background: none;
+}
+
+body.sky-broken nav::before {
+    opacity: 1;
+}
+
+body.sky-broken .nav-links a:not(:hover) {
+    color: var(--text);
 }
 
 .sky-patch {
@@ -872,6 +914,7 @@ body.sky-broken nav {
     border: 1px solid var(--border);
     padding: 0.6rem 1rem;
     cursor: pointer;
+    animation: sky-patch-in 0.6s ease 1.4s backwards;
 }
 
 .sky-patch:hover,
@@ -882,4 +925,30 @@ body.sky-broken nav {
 
 .sky-patch[hidden] {
     display: none;
+}
+
+@keyframes sky-patch-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+@media (max-width: 900px) {
+    .hero-content::before {
+        inset: -2rem -1.25rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .section::before {
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sky-patch {
+        animation: none;
+    }
 }
