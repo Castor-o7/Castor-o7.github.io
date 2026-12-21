@@ -1101,24 +1101,23 @@
 
     function drawBoid(b) {
         const d = b.z / ZD;
-        // A small ray-like sky creature: broad fins that ripple slowly, with
-        // stretches of gliding, and a ribbon of tail trailing behind.
+        // A sky fish: a heart flying lobes-first, stretched wide like a manta
+        // ray. Two rounded fins meet at a notch in front and taper to a point
+        // behind; they ripple slowly, with stretches of gliding.
         const beat = 0.5 + 0.5 * Math.sin(b.phase);
         const glide = clamp01((Math.sin(b.phase * 0.17 + b.size * 40) - 0.05) * 3);
-        const span = 3.4 + 2.4 * (beat + (0.85 - beat) * glide);
-        const wag = Math.sin(b.phase * 1.3 + b.size * 9);
+        const span = 3.6 + 2.6 * (beat + (0.85 - beat) * glide);
         const k = b.size * b.s * 1.4;
         skyCtx.save();
         skyCtx.translate(b.sx, b.sy);
         skyCtx.rotate(b.heading);
         skyCtx.scale(k, k);
         skyCtx.beginPath();
-        skyCtx.moveTo(5.5, 0);
-        skyCtx.quadraticCurveTo(3.5, span * 0.55, -0.5, span);       // leading edge
-        skyCtx.quadraticCurveTo(-1.2, span * 0.3, -4, 0.7);          // trailing edge
-        skyCtx.lineTo(-4, -0.7);
-        skyCtx.quadraticCurveTo(-1.2, -span * 0.3, -0.5, -span);
-        skyCtx.quadraticCurveTo(3.5, -span * 0.55, 5.5, 0);
+        skyCtx.moveTo(3.2, 0);                                        // the notch
+        skyCtx.bezierCurveTo(5.8, 0.3, 5.4, span * 0.62, 1.0, span);  // front lobe, out to the fin tip
+        skyCtx.quadraticCurveTo(-1.0, span * 0.42, -5.5, 0);          // trailing edge, back to the point
+        skyCtx.quadraticCurveTo(-1.0, -span * 0.42, 1.0, -span);
+        skyCtx.bezierCurveTo(5.4, -span * 0.62, 5.8, -0.3, 3.2, 0);
         skyCtx.closePath();
         // Distance fades the night-black toward sky blue.
         const m = d * 0.55;
@@ -1129,18 +1128,10 @@
             skyCtx.lineWidth = 0.9;
             skyCtx.stroke();
         }
-        // The tail, swaying.
-        skyCtx.strokeStyle = skyCtx.fillStyle;
-        skyCtx.lineWidth = 0.9;
-        skyCtx.lineCap = 'round';
-        skyCtx.beginPath();
-        skyCtx.moveTo(-4, 0);
-        skyCtx.bezierCurveTo(-6.5, wag * 1.6, -8.5, -wag * 1.6, -11.5, wag * 1.1);
-        skyCtx.stroke();
         skyCtx.restore();
     }
 
-    // Draw the birds that are farther away than this depth (0 near .. 1 far).
+    // Draw the sky fish that are farther away than this depth (0 near .. 1 far).
     function drawBoidsBeyond(depth) {
         while (boidCursor < boids.length && boids[boidCursor].z / ZD > depth) drawBoid(boids[boidCursor++]);
     }
