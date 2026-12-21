@@ -833,9 +833,8 @@ body.sky-broken .egg-sky {
     display: block;
 }
 
-/* Once the sky shows through, each block of text keeps a soft-edged piece of
-   the night behind it, so it stays readable. No backdrop blur: it can't be
-   feathered, and leaves a hard edge inside the soft one. */
+/* Once the sky shows through, each block of text sits on a crisp card of
+   night, outlined like the case cards, so it stays readable. */
 .hero-content {
     position: relative;
 }
@@ -848,26 +847,23 @@ footer::before {
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: rgba(10, 10, 10, 0.88);
+    background: rgba(10, 10, 10, 0.9);
+    border: 1px solid var(--border);
     opacity: 0;
     transition: opacity 0.4s ease;
 }
 
+/* A strip of sky between one section's card and the next. */
 .section::before {
-    -webkit-mask-image: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
-    mask-image: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
+    inset: 1rem 0;
 }
 
 .hero-content::before {
-    inset: -3.5rem -1.5rem -3.5rem -3.5rem;
-    -webkit-mask-image:
-        linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent),
-        linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
-    -webkit-mask-composite: source-in;
-    mask-image:
-        linear-gradient(to right, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent),
-        linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.12) 0.6rem, rgba(0, 0, 0, 0.5) 1.5rem, rgba(0, 0, 0, 0.88) 2.5rem, #000 3.5rem, #000 calc(100% - 3.5rem), rgba(0, 0, 0, 0.88) calc(100% - 2.5rem), rgba(0, 0, 0, 0.5) calc(100% - 1.5rem), rgba(0, 0, 0, 0.12) calc(100% - 0.6rem), transparent);
-    mask-composite: intersect;
+    inset: -2.5rem -1rem -2.5rem -2.5rem;
+}
+
+footer::before {
+    border-width: 1px 0 0;
 }
 
 body.sky-broken .hero-content::before,
@@ -947,13 +943,6 @@ body.sky-broken .nav-links a:not(:hover) {
 @media (max-width: 900px) {
     .hero-content::before {
         inset: -2rem -1.25rem;
-    }
-}
-
-@media (max-width: 600px) {
-    .section::before {
-        -webkit-mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
-        mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
     }
 }
 
