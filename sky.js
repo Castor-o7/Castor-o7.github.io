@@ -1008,6 +1008,7 @@
             gold: Math.random() < 0.12,
             lane: 0.08 + Math.random() * 0.84,
             pace: 0.5 + Math.random() * 0.6,     // some hurry, some dawdle
+            burst: 0, burstLen: 1, climb: false, effort: 0,
         };
         place(b);
         boids.push(b);
@@ -1069,6 +1070,22 @@
             // Each keeps loosely to its own altitude, so the migration fills the sky.
             fy += (b.lane * H - b.y) * 0.35;
 
+            // Now and then one puts in a burst of hard flapping: to catch up
+            // when its group has pulled ahead, or to climb for a moment.
+            if (b.burst > 0) {
+                b.burst -= dt;
+                b.effort = Math.sin(Math.PI * clamp01(b.burst / b.burstLen));   // eases in and out
+                if (b.climb) fy -= 170 * b.effort;
+                else fx += 180 * b.effort;
+            } else {
+                b.effort = 0;
+                const lagging = n > 0 && cx / n - b.x > 22;
+                if (!reduceMotion.matches && Math.random() < dt * (lagging ? 0.5 : 0.05)) {
+                    b.burstLen = b.burst = 0.9 + Math.random() * 0.8;
+                    b.climb = !lagging && Math.random() < 0.6;
+                }
+            }
+
             // The screen wraps (see below); only depth has walls to turn from.
             if (b.z < 30) fz += TURN * 0.5;
             if (b.z > ZD - 30) fz -= TURN * 0.5;
@@ -1105,7 +1122,7 @@
             let turn = Math.atan2(b.vy, b.vx) - b.heading;
             turn = Math.atan2(Math.sin(turn), Math.cos(turn));
             b.heading += turn * Math.min(1, dt * 10);
-            b.phase += dt * (3.2 + clamped * 0.012);
+            b.phase += dt * (3.2 + clamped * 0.012) * (1 + 2.4 * b.effort);
         }
         // Farthest first, ready to be drawn back to front.
         boids.sort((p, q) => q.z - p.z);
@@ -1118,7 +1135,10 @@
         // notch behind; they ripple slowly, with stretches of gliding.
         const beat = 0.5 + 0.5 * Math.sin(b.phase);
         const glide = clamp01((Math.sin(b.phase * 0.17 + b.size * 40) - 0.05) * 3);
-        const span = 3.6 + 2.6 * (beat + (0.85 - beat) * glide);
+        // A burst means no gliding and deeper strokes.
+        const e = b.effort;
+        const held = glide * (1 - e);
+        const span = 3.6 - 1.3 * e + (2.6 + 2.2 * e) * (beat + (0.85 - beat) * held);
         const k = b.size * b.s * 1.4;
         skyCtx.save();
         skyCtx.translate(b.sx, b.sy);
