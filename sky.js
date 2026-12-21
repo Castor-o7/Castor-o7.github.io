@@ -1006,6 +1006,8 @@
             size: 0.8 + Math.random() * 0.55,
             phase: Math.random() * Math.PI * 2,
             gold: Math.random() < 0.12,
+            lane: 0.08 + Math.random() * 0.84,
+            pace: 0.5 + Math.random() * 0.6,     // some hurry, some dawdle
         };
         place(b);
         boids.push(b);
@@ -1016,8 +1018,8 @@
 
     function updateBoids(dt) {
         const SEE = 60, SEP = 20, TURN = 420, FLEE = 110, WRAP = 16;
-        const CRUISE = maxS * 0.75;   // rightward, with the clouds
         const maxS = boidMax(), minS = boidMin();
+        const CRUISE = maxS * 0.8;    // rightward, with the clouds
 
         // Spatial grid (on x and y) keeps neighbour lookups cheap.
         const grid = new Map();
@@ -1062,8 +1064,10 @@
 
             // The grand migration: everyone leans the same way across the sky,
             // levels out, and rises and dips a little on a long swell.
-            fx += (CRUISE - b.vx) * 0.7;
+            fx += (CRUISE * b.pace - b.vx) * 0.7;
             fy += -b.vy * 0.9 + Math.sin(b.phase * 0.07 + b.size * 30) * 26;
+            // Each keeps loosely to its own altitude, so the migration fills the sky.
+            fy += (b.lane * H - b.y) * 0.35;
 
             // The screen wraps (see below); only depth has walls to turn from.
             if (b.z < 30) fz += TURN * 0.5;
