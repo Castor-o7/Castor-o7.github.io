@@ -1128,38 +1128,62 @@
         boids.sort((p, q) => q.z - p.z);
     }
 
+    // One fin of a sky fish: from the nose, out along the leading edge to the
+    // tip, round the rear lobe and back in to the notch. `tip` is how far the
+    // fin tip sits from the body line on screen (negative is up).
+    function finPath(ctx, tip) {
+        ctx.beginPath();
+        ctx.moveTo(5.5, 0);
+        ctx.quadraticCurveTo(1.0, tip * 0.42, -1.0, tip);
+        ctx.bezierCurveTo(-5.4, tip * 0.62, -5.8, tip * 0.05, -3.2, 0);
+        ctx.closePath();
+    }
+
     function drawBoid(b) {
         const d = b.z / ZD;
-        // A sky fish: a heart flying point-first, stretched wide like a manta
-        // ray. Two fins sweep back from the nose to rounded lobes that meet at a
-        // notch behind; they ripple slowly, with stretches of gliding.
-        const beat = 0.5 + 0.5 * Math.sin(b.phase);
+        // A sky fish is a heart flying point-first, wide like a manta ray, and
+        // we watch it from the side and a little above. So its two fins beat up
+        // and down together, the far one showing just past the near one.
+        const TILT = 0.36;       // how far above side-on we are, in radians
+        const REACH = 6.2;       // body line to fin tip
         const glide = clamp01((Math.sin(b.phase * 0.17 + b.size * 40) - 0.05) * 3);
         // A burst means no gliding and deeper strokes.
         const e = b.effort;
         const held = glide * (1 - e);
-        const span = 3.6 - 1.3 * e + (2.6 + 2.2 * e) * (beat + (0.85 - beat) * held);
+        const stroke = 0.12 + (0.8 + 0.3 * e) * Math.sin(b.phase);   // fin angle above level
+        const angle = stroke + (0.24 - stroke) * held;               // gliding holds a shallow V
+        const lift = REACH * Math.sin(angle) * Math.cos(TILT);
+        const spread = REACH * Math.cos(angle) * Math.sin(TILT);
+
         const k = b.size * b.s * 1.4;
         skyCtx.save();
         skyCtx.translate(b.sx, b.sy);
         skyCtx.rotate(b.heading);
-        skyCtx.scale(k, k);
-        skyCtx.beginPath();
-        skyCtx.moveTo(5.5, 0);                                           // the nose
-        skyCtx.quadraticCurveTo(1.0, span * 0.42, -1.0, span);           // leading edge, out to the fin tip
-        skyCtx.bezierCurveTo(-5.4, span * 0.62, -5.8, 0.3, -3.2, 0);     // rear lobe, in to the notch
-        skyCtx.bezierCurveTo(-5.8, -0.3, -5.4, -span * 0.62, -1.0, -span);
-        skyCtx.quadraticCurveTo(1.0, -span * 0.42, 5.5, 0);
-        skyCtx.closePath();
+        // Keep the back uppermost when it flies right to left.
+        skyCtx.scale(k, Math.cos(b.heading) < 0 ? -k : k);
+
         // Distance fades the night-black toward sky blue.
+        const shade = m => `rgb(${Math.round(10 + 105 * m)}, ${Math.round(10 + 150 * m)}, ${Math.round(10 + 200 * m)})`;
         const m = d * 0.55;
-        skyCtx.fillStyle = `rgb(${Math.round(10 + 105 * m)}, ${Math.round(10 + 150 * m)}, ${Math.round(10 + 200 * m)})`;
-        skyCtx.fill();
-        if (b.gold) {
+        const edge = () => {
+            if (!b.gold) return;
             skyCtx.strokeStyle = `rgba(212, 175, 55, ${0.95 - d * 0.4})`;
             skyCtx.lineWidth = 0.9;
             skyCtx.stroke();
-        }
+        };
+
+        // Far fin, a touch paler; then the body; then the near fin.
+        finPath(skyCtx, -spread - lift);
+        skyCtx.fillStyle = shade(m + 0.16);
+        skyCtx.fill();
+        edge();
+        skyCtx.fillStyle = shade(m);
+        skyCtx.beginPath();
+        skyCtx.ellipse(0.9, 0, 4.4, 0.75, 0, 0, Math.PI * 2);
+        skyCtx.fill();
+        finPath(skyCtx, spread - lift);
+        skyCtx.fill();
+        edge();
         skyCtx.restore();
     }
 
