@@ -1016,6 +1016,7 @@
 
     function updateBoids(dt) {
         const SEE = 60, SEP = 20, TURN = 420, FLEE = 110, WRAP = 16;
+        const CRUISE = maxS * 0.75;   // rightward, with the clouds
         const maxS = boidMax(), minS = boidMin();
 
         // Spatial grid (on x and y) keeps neighbour lookups cheap.
@@ -1058,6 +1059,11 @@
                 fy += (ay / n - b.vy) * 1.2 + (cy / n - b.y) * 0.9 + sy * 9;
                 fz += (az / n - b.vz) * 1.2 + (cz / n - b.z) * 0.9 + sz * 9;
             }
+
+            // The grand migration: everyone leans the same way across the sky,
+            // levels out, and rises and dips a little on a long swell.
+            fx += (CRUISE - b.vx) * 0.7;
+            fy += -b.vy * 0.9 + Math.sin(b.phase * 0.07 + b.size * 30) * 26;
 
             // The screen wraps (see below); only depth has walls to turn from.
             if (b.z < 30) fz += TURN * 0.5;
