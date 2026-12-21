@@ -1101,9 +1101,9 @@
 
     function drawBoid(b) {
         const d = b.z / ZD;
-        // A sky fish: a heart flying lobes-first, stretched wide like a manta
-        // ray. Two rounded fins meet at a notch in front and taper to a point
-        // behind; they ripple slowly, with stretches of gliding.
+        // A sky fish: a heart flying point-first, stretched wide like a manta
+        // ray. Two fins sweep back from the nose to rounded lobes that meet at a
+        // notch behind; they ripple slowly, with stretches of gliding.
         const beat = 0.5 + 0.5 * Math.sin(b.phase);
         const glide = clamp01((Math.sin(b.phase * 0.17 + b.size * 40) - 0.05) * 3);
         const span = 3.6 + 2.6 * (beat + (0.85 - beat) * glide);
@@ -1113,11 +1113,11 @@
         skyCtx.rotate(b.heading);
         skyCtx.scale(k, k);
         skyCtx.beginPath();
-        skyCtx.moveTo(3.2, 0);                                        // the notch
-        skyCtx.bezierCurveTo(5.8, 0.3, 5.4, span * 0.62, 1.0, span);  // front lobe, out to the fin tip
-        skyCtx.quadraticCurveTo(-1.0, span * 0.42, -5.5, 0);          // trailing edge, back to the point
-        skyCtx.quadraticCurveTo(-1.0, -span * 0.42, 1.0, -span);
-        skyCtx.bezierCurveTo(5.4, -span * 0.62, 5.8, -0.3, 3.2, 0);
+        skyCtx.moveTo(5.5, 0);                                           // the nose
+        skyCtx.quadraticCurveTo(1.0, span * 0.42, -1.0, span);           // leading edge, out to the fin tip
+        skyCtx.bezierCurveTo(-5.4, span * 0.62, -5.8, 0.3, -3.2, 0);     // rear lobe, in to the notch
+        skyCtx.bezierCurveTo(-5.8, -0.3, -5.4, -span * 0.62, -1.0, -span);
+        skyCtx.quadraticCurveTo(1.0, -span * 0.42, 5.5, 0);
         skyCtx.closePath();
         // Distance fades the night-black toward sky blue.
         const m = d * 0.55;
