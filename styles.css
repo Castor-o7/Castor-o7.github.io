@@ -929,6 +929,28 @@ body.sky-broken .nav-links a:not(:hover) {
     color: var(--accent);
 }
 
+.sky-nonsense {
+    left: auto;
+    right: 1.25rem;
+}
+
+/* "No nonsense": the page's content steps aside and leaves the sky. It keeps
+   its space, so the page still scrolls; the footer stays. */
+nav,
+.hero-content,
+main {
+    transition: opacity 0.5s ease;
+}
+
+body.sky-clear nav,
+body.sky-clear .hero-content,
+body.sky-clear main {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.5s ease, visibility 0s linear 0.5s;
+}
+
 .sky-patch[hidden] {
     display: none;
 }

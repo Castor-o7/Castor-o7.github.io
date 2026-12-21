@@ -1204,6 +1204,7 @@
         for (const p of pieces) p.at = still ? 0 : (1 - p.dist / far) * 700 + Math.random() * 140;
         mending = { pieces, start: performance.now(), fade: still ? 400 : 170, length: still ? 450 : 1050 };
         patch.hidden = true;
+        nonsense.hidden = true;
     }
 
     // Returns true once the night is whole again.
@@ -1238,6 +1239,7 @@
         ripples = [];
         flash = null;
         document.body.classList.remove('sky-broken');
+        setNonsense(false);
     }
 
     /* ------------------------------------------------------------------
@@ -1283,6 +1285,7 @@
         drawShards();
         document.body.classList.add('sky-broken');
         patch.hidden = false;
+        nonsense.hidden = false;
         rafId = requestAnimationFrame(frame);
     }
 
@@ -1293,6 +1296,21 @@
     patch.hidden = true;
     patch.addEventListener('click', startMend);
     document.body.appendChild(patch);
+
+    // "No nonsense" clears the page's content away so only the sky is left;
+    // "Yes nonsense" brings it back.
+    const nonsense = document.createElement('button');
+    nonsense.type = 'button';
+    nonsense.className = 'sky-patch sky-nonsense';
+    nonsense.hidden = true;
+    function setNonsense(cleared) {
+        document.body.classList.toggle('sky-clear', cleared);
+        nonsense.textContent = cleared ? 'Yes nonsense' : 'No nonsense';
+        nonsense.setAttribute('aria-pressed', String(cleared));
+    }
+    setNonsense(false);
+    nonsense.addEventListener('click', () => setNonsense(!document.body.classList.contains('sky-clear')));
+    document.body.appendChild(nonsense);
 
     document.addEventListener('click', e => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
