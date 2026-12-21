@@ -1015,7 +1015,7 @@
     const boidMin = () => (reduceMotion.matches ? 20 : 70);
 
     function updateBoids(dt) {
-        const SEE = 60, SEP = 20, MARGIN = 70, TURN = 420, FLEE = 110;
+        const SEE = 60, SEP = 20, TURN = 420, FLEE = 110, WRAP = 16;
         const maxS = boidMax(), minS = boidMin();
 
         // Spatial grid (on x and y) keeps neighbour lookups cheap.
@@ -1059,11 +1059,7 @@
                 fz += (az / n - b.vz) * 1.2 + (cz / n - b.z) * 0.9 + sz * 9;
             }
 
-            // Stay in view by turning, not by teleporting.
-            if (b.sx < MARGIN) fx += TURN;
-            if (b.sx > W - MARGIN) fx -= TURN;
-            if (b.sy < MARGIN) fy += TURN;
-            if (b.sy > H - MARGIN) fy -= TURN;
+            // The screen wraps (see below); only depth has walls to turn from.
             if (b.z < 30) fz += TURN * 0.5;
             if (b.z > ZD - 30) fz -= TURN * 0.5;
 
@@ -1087,6 +1083,12 @@
             b.x += b.vx * dt;
             b.y += b.vy * dt;
             b.z = Math.max(0, Math.min(ZD, b.z + b.vz * dt));
+            place(b);
+            // Pac-Man rules: fly fully off one edge, come back in at the other.
+            if (b.sx < -WRAP) b.x += (W + WRAP * 2) / b.s;
+            else if (b.sx > W + WRAP) b.x -= (W + WRAP * 2) / b.s;
+            if (b.sy < -WRAP) b.y += (H + WRAP * 2) / b.s;
+            else if (b.sy > H + WRAP) b.y -= (H + WRAP * 2) / b.s;
             place(b);
 
             // Ease the heading, so a jostled boid doesn't flicker.
