@@ -9,14 +9,39 @@
     <meta property="og:description" content="Tools for telling stories with technology, and the stories told with them.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://castor-o7.github.io/">
+    <meta property="og:image" content="https://castor-o7.github.io/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Josh D., in large white letters on black, beside a gold emblem of circles, crossed lines and a tilted square">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://castor-o7.github.io/">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Josh Davis",
+        "alternateName": [
+            "Josh D.",
+            "Castor-o7"
+        ],
+        "url": "https://castor-o7.github.io/",
+        "description": "Josh Davis builds tools that make it easier to tell stories with technology, then uses them to tell his own: agent workflow tools, games, music software, and a news desk that asks \"What is…?\"",
+        "sameAs": [
+            "https://github.com/Castor-o7",
+            "https://www.linkedin.com/in/joshua-davis-1a730737b/"
+        ]
+    }
+    </script>
     <meta name="theme-color" content="#0a0a0a">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a0a0a'/%3E%3Crect x='30' y='30' width='40' height='40' fill='none' stroke='%23d4af37' stroke-width='6' transform='rotate(45 50 50)'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=8">
+    <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
+    <a class="skip-link" href="#about">Skip to content</a>
+
     <!-- Geometric accents -->
     <div class="geo geo-1"></div>
     <div class="geo geo-2"></div>
@@ -124,11 +149,11 @@
                 <div class="suite-grid">
                     <a class="suite-part" href="https://github.com/Castor-o7/YggdrasilSystem" target="_blank" rel="noopener">
                         <span class="suite-name">YggdrasilSystem</span>
-                        <span class="suite-desc">The cockpit. A Godot overlay on your desktop: an astrolabe task tree that whirls as windows open and close, a glyph-core clock, and a Voyage mode that drifts through scenes while you work.</span>
+                        <span class="suite-desc">The cockpit. A Godot overlay on your desktop: an astrolabe task tree that whirls as windows open and close, a glyph-core clock, and a Voyage mode that drifts through scenes while you work. In rally mode, the tree draws your agent teams instead of your windows.</span>
                     </a>
                     <a class="suite-part" href="https://github.com/Castor-o7/NERViewer" target="_blank" rel="noopener">
                         <span class="suite-name">NERViewer</span>
-                        <span class="suite-desc">The instruments. A loud little system monitor that runs on its own or docks into the cockpit HUD. macOS and Linux.</span>
+                        <span class="suite-desc">The instruments. A loud little system monitor that runs on its own or docks into the cockpit HUD. macOS and Linux; docking is untested on macOS.</span>
                     </a>
                     <a class="suite-part" href="https://github.com/Castor-o7/rally" target="_blank" rel="noopener">
                         <span class="suite-name">Rally</span>
@@ -136,7 +161,7 @@
                     </a>
                     <a class="suite-part" href="https://github.com/Castor-o7/marshal" target="_blank" rel="noopener">
                         <span class="suite-name">Marshal</span>
-                        <span class="suite-desc">The radio. Lets Claude Code, Codex, and other agent sessions find and message each other across machines. My fork of ignition-is-go/marshal, which succeeded my own Muster.</span>
+                        <span class="suite-desc">The radio. Lets Claude Code, Codex, and other agent sessions find and message each other across machines. My fork of ignition-is-go/marshal, which succeeded my own Muster, adds optional TLS and machine pairing.</span>
                     </a>
                 </div>
                 <div class="case-tags">
@@ -158,7 +183,7 @@
                     <p>
                         A cheeky neon nightclub tycoon. You start with The Sticky Floor, a scrappy
                         80-capacity club: furnish it by day, then book the act, set the door and the
-                        drink prices, and run the night. Nail the drops, keep the bar queue moving, and
+                        drink prices, and run the night. Keep the bar queue moving, and
                         watch the floor empty in real time if you booked the wrong genre.
                     </p>
                     <p>
@@ -244,7 +269,7 @@
                     <h3>Boids</h3>
                     <p>
                         Flocking simulation after Craig Reynolds: separation, alignment, and cohesion,
-                        and a flock emerges. Click or drag to add more.
+                        and a flock emerges. Click, drag or press Add for more.
                     </p>
                     <div class="case-tags">
                         <span>JavaScript</span>
@@ -258,7 +283,7 @@
                     <div class="case-number">A04</div>
                     <h3>Falling Sand</h3>
                     <p>
-                        Particle sandbox. Hold the mouse down to pour sand and watch it pile up.
+                        Particle sandbox. Hold the mouse down or press Pour, and watch the sand pile up.
                     </p>
                     <div class="case-tags">
                         <span>JavaScript</span>
@@ -328,33 +353,33 @@
             </p>
             <div class="archive-list">
                 <div class="archive-item">
-                    <h4>Carputer GPS Tracker</h4>
-                    <p>Capstone team of eight: a Raspberry Pi 4 GPS tracker with real-time streaming, APRS location sharing with no cell network, and PostGIS detection of never-driven roads. SmartBeaconing cut GPS storage by roughly 80%. The subject of my honors thesis.</p>
+                    <h3>Carputer GPS Tracker</h3>
+                    <p>Capstone team of eight: a Raspberry Pi 4 GPS tracker with real-time streaming, APRS location sharing with no cell network, and PostGIS detection of never-driven roads. SmartBeaconing cut GPS storage by roughly 80% compared with recording every 10 seconds, on our Portland drives. The subject of <a href="https://pdxscholar.library.pdx.edu/cgi/viewcontent.cgi?article=3092&amp;context=honorstheses" target="_blank" rel="noopener">my honors thesis</a>.</p>
                     <span class="archive-tags">Python · FastAPI · Svelte · PostGIS · Docker</span>
                 </div>
                 <div class="archive-item">
-                    <h4><a href="https://github.com/Castor-o7/ParadoxDetector" target="_blank" rel="noopener">Reputation Paradox Detector</a></h4>
+                    <h3><a href="https://github.com/Castor-o7/ParadoxDetector" target="_blank" rel="noopener">Reputation Paradox Detector</a></h3>
                     <p>Checks the same IP against fast-updating threat feeds (OTX, GreyNoise, AbuseIPDB) and slow ones (VirusTotal), and flags where they disagree: an emerging threat, or a borrowed reputation. CLI, web app, log scanner, and MCP server.</p>
                     <span class="archive-tags">Python · Threat Intel · OSINT · MCP</span>
                 </div>
                 <div class="archive-item">
-                    <h4>Panoptes</h4>
+                    <h3>Panoptes</h3>
                     <p>Agentic network traffic analyzer. Scapy capture, Suricata alerts, SQLite history, and a plain-language morning digest of what happened on the wire.</p>
                     <span class="archive-tags">Python · Scapy · Suricata · MCP</span>
                 </div>
                 <div class="archive-item">
-                    <h4>CTF Swiss Army Knife</h4>
+                    <h3>CTF Swiss Army Knife</h3>
                     <p>LangGraph agent that solves Capture The Flag challenges by chaining encoding tools, radare2 binary analysis, file inspection, and web requests until it finds the flag.</p>
                     <span class="archive-tags">LangGraph · Radare2 · CTF</span>
                 </div>
                 <div class="archive-item">
-                    <h4>LoRa Packet Sniffer</h4>
+                    <h3>LoRa Packet Sniffer</h3>
                     <p>CircuitPython firmware that captures LoRa radio packets and streams them as PCAP-NG over a second serial port for Wireshark.</p>
                     <span class="archive-tags">CircuitPython · LoRa · Wireshark</span>
                 </div>
                 <div class="archive-item">
-                    <h4>NOAA Storm Events Map</h4>
-                    <p>Interactive map over 1.9 million NOAA storm events from 1950 to 2024, backed by PostgreSQL and FastAPI. It lives on as the Storm Desk at What Works?</p>
+                    <h3>NOAA Storm Events Map</h3>
+                    <p>Interactive map over 1.9 million NOAA storm events from 1950 to 2024, backed by PostgreSQL and FastAPI. It lives on as the <a href="https://whatworksnews.net/storms/" target="_blank" rel="noopener">Storm Desk at What Works?</a></p>
                     <span class="archive-tags">Python · FastAPI · PostgreSQL · Folium</span>
                 </div>
             </div>
@@ -367,7 +392,7 @@
             </div>
             <div class="skills-content">
                 <div class="skill-category">
-                    <h4>Languages</h4>
+                    <h3>Languages</h3>
                     <ul>
                         <li>Rust</li>
                         <li>Python</li>
@@ -378,7 +403,7 @@
                     </ul>
                 </div>
                 <div class="skill-category">
-                    <h4>Creative &amp; Agentic</h4>
+                    <h3>Creative &amp; Agentic</h3>
                     <ul>
                         <li>Godot Engine</li>
                         <li>OpenGL / SDL2 / p5.js</li>
@@ -388,7 +413,7 @@
                     </ul>
                 </div>
                 <div class="skill-category">
-                    <h4>Systems &amp; Data</h4>
+                    <h3>Systems &amp; Data</h3>
                     <ul>
                         <li>PostgreSQL / PostGIS</li>
                         <li>FastAPI / Svelte / React</li>
@@ -435,7 +460,7 @@
         <p>&copy; 2026 Josh D. — Cases still open.</p>
     </footer>
 
-    <script src="script.js?v=8"></script>
-    <script src="sky.js?v=8"></script>
+    <script src="script.js?v=9"></script>
+    <script src="sky.js?v=9"></script>
 </body>
 </html>

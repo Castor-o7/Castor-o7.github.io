@@ -5,13 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Boids — Josh D.</title>
     <meta name="description" content="Interactive boids flocking simulation: flocks emerging from three simple steering rules.">
+    <meta property="og:title" content="Boids — Josh D.">
+    <meta property="og:description" content="Interactive boids flocking simulation: flocks emerging from three simple steering rules.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://castor-o7.github.io/play/boids/">
+    <meta property="og:image" content="https://castor-o7.github.io/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Josh D., in large white letters on black, beside a gold emblem of circles, crossed lines and a tilted square">
+    <meta name="twitter:card" content="summary_large_image">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: #0a0a0a;
             color: #888;
             font-family: 'IBM Plex Mono', 'SF Mono', monospace;
-            font-size: 14px;
+            font-size: 0.875rem;
             line-height: 1.6;
             min-height: 100vh;
             display: flex;
@@ -39,14 +48,19 @@
         }
         button:hover, button:focus-visible { border-color: #d4af37; }
         a { color: #d4af37; text-decoration: none; }
+        p a[target] { text-decoration: underline; }
         a:hover { text-decoration: underline; }
     </style>
+    <noscript><style>.controls { display: none !important; }</style></noscript>
 </head>
 <body>
     <h1>Boids</h1>
     <main id="canvas-container"></main>
+    <noscript>You need to enable JavaScript to run the simulation.</noscript>
     <div class="controls">
         <span>Click or drag to add boids.</span>
+        <button type="button" id="add">Add 10</button>
+        <button type="button" id="pause">Pause</button>
         <button type="button" id="clear">Clear<span class="keys"> (Space)</span></button>
         <button type="button" id="reset">Reset<span class="keys"> (R)</span></button>
         <span class="stats">Boids <span id="boid-count">&ndash;</span> &middot; FPS <span id="fps">&ndash;</span></span>
@@ -54,6 +68,6 @@
     <p>Based on Craig Reynolds' <a href="https://www.red3d.com/cwr/boids/" target="_blank" rel="noopener">Boids algorithm</a>.</p>
     <p><a href="../../">&larr; Back to case files</a></p>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
-    <script src="boids.js"></script>
+    <script src="boids.js?v=2"></script>
 </body>
 </html>
