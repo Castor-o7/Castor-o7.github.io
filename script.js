@@ -56,6 +56,8 @@ function initScrollReveal() {
  * Subtle parallax on geometric accents
  */
 function initParallax() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
     const geos = document.querySelectorAll('.geo');
     
     let ticking = false;

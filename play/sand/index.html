@@ -5,13 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Falling Sand — Josh D.</title>
     <meta name="description" content="Interactive falling sand simulation: pour grains and watch them slide into a pile.">
+    <meta property="og:title" content="Falling Sand — Josh D.">
+    <meta property="og:description" content="Interactive falling sand simulation: pour grains and watch them slide into a pile.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://castor-o7.github.io/play/sand/">
+    <meta property="og:image" content="https://castor-o7.github.io/assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Josh D., in large white letters on black, beside a gold emblem of circles, crossed lines and a tilted square">
+    <meta name="twitter:card" content="summary_large_image">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: #0a0a0a;
             color: #888;
             font-family: 'IBM Plex Mono', 'SF Mono', monospace;
-            font-size: 14px;
+            font-size: 0.875rem;
             line-height: 1.6;
             min-height: 100vh;
             display: flex;
@@ -46,21 +55,24 @@
             padding: 0.35rem 0.9rem;
             cursor: pointer;
         }
-        button:hover, button:focus-visible { border-color: #d4af37; }
+        button:hover, button:focus-visible, button[aria-pressed="true"] { border-color: #d4af37; }
         a { color: #d4af37; text-decoration: none; }
         a:hover { text-decoration: underline; }
     </style>
+    <noscript><style>.controls { display: none !important; }</style></noscript>
 </head>
 <body>
     <h1>Falling Sand</h1>
     <main id="canvas-container"></main>
+    <noscript>You need to enable JavaScript to pour sand.</noscript>
     <div class="controls">
         <span>Click or touch and hold to pour.</span>
+        <button type="button" id="pour" aria-pressed="false">Pour<span class="keys"> (&larr; &rarr; to move)</span></button>
         <button type="button" id="clear">Clear<span class="keys"> (C)</span></button>
         <span class="stats">Grains <span id="grain-count">&ndash;</span></span>
     </div>
     <p><a href="../../">&larr; Back to case files</a></p>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
-    <script src="naturesand.js"></script>
+    <script src="naturesand.js?v=2"></script>
 </body>
 </html>

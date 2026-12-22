@@ -4,6 +4,9 @@ const CANVAS_HEIGHT = 600;
 const SPAWN_PER_FRAME = 5;
 const SPAWN_SPREAD_X = 10;
 const SPAWN_SPREAD_Y = 5;
+// Where the Pour button's spout starts, and how far an arrow key moves it.
+const SPOUT_Y = 60;
+const SPOUT_STEP = 20;
 const MAX_PARTICLES = 8000;
 
 const GRAVITY = 0.2;
@@ -41,7 +44,7 @@ let settledLayer;
 let gravity;
 let pouring = false;
 let pourPointerId = null;
-let pourX = 0;
+let pourX = CANVAS_WIDTH / 2;
 let pourY = 0;
 
 let countLabel;
@@ -56,10 +59,13 @@ function setup() {
   gravity = createVector(0, GRAVITY);
   clearSand();
   bindPointer(canvas.elt);
+  canvas.elt.setAttribute('role', 'img');
+  canvas.elt.setAttribute('aria-label', 'Falling Sand: grains drop from a spout and slide into a pile.');
 
   countLabel = document.getElementById('grain-count');
   const clearButton = document.getElementById('clear');
   if (clearButton) clearButton.addEventListener('click', clearSand);
+  bindSpout(document.getElementById('pour'));
 }
 
 function draw() {
@@ -90,6 +96,28 @@ function keyPressed(event) {
   // Leave Cmd/Ctrl+C (copy) alone.
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (key === 'c' || key === 'C') clearSand();
+}
+
+// The Pour button turns a spout on and off, so nothing has to be held down;
+// the left and right arrows move it while it runs.
+let setSpout = () => {};
+
+function bindSpout(button) {
+  let on = false;
+  setSpout = (value) => {
+    if (value === on) return;
+    on = pouring = value;
+    if (on) pourY = SPOUT_Y;
+    button.setAttribute('aria-pressed', String(on));
+  };
+  button.addEventListener('click', () => setSpout(!on));
+  window.addEventListener('keydown', (event) => {
+    if (!on || event.metaKey || event.ctrlKey || event.altKey) return;
+    const step = { ArrowLeft: -SPOUT_STEP, ArrowRight: SPOUT_STEP }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    pourX = constrain(pourX + step, 0, width);
+  });
 }
 
 function spawnSand() {
@@ -160,7 +188,8 @@ function bindPointer(element) {
   };
 
   element.addEventListener('pointerdown', (event) => {
-    if (event.button !== 0 || pouring) return;
+    if (event.button !== 0 || pourPointerId !== null) return;
+    setSpout(false);
     track(event);
     pouring = true;
     pourPointerId = event.pointerId;
@@ -174,6 +203,7 @@ function bindPointer(element) {
   element.addEventListener('pointercancel', stop);
   element.addEventListener('contextmenu', (event) => event.preventDefault());
   window.addEventListener('blur', () => {
+    setSpout(false);
     pouring = false;
     pourPointerId = null;
   });

@@ -27,7 +27,7 @@ html {
 
 body {
     font-family: var(--font-mono);
-    font-size: 15px;
+    font-size: 0.9375rem;
     line-height: 1.7;
     color: var(--text);
     background: var(--bg);
@@ -520,20 +520,20 @@ nav {
     border-bottom: 1px solid var(--border);
 }
 
-.archive-item h4 {
+.archive-item h3 {
     font-family: var(--font-display);
     font-size: 1.1rem;
     font-weight: 400;
     grid-row: span 2;
 }
 
-.archive-item h4 a {
+.archive-item h3 a {
     color: var(--text);
     text-decoration: none;
     border-bottom: 1px solid var(--accent);
 }
 
-.archive-item h4 a:hover {
+.archive-item h3 a:hover {
     color: var(--accent);
 }
 
@@ -569,7 +569,7 @@ nav {
         grid-template-columns: 1fr;
     }
 
-    .archive-item h4 {
+    .archive-item h3 {
         grid-row: auto;
     }
 }
@@ -584,7 +584,7 @@ nav {
     gap: 3rem;
 }
 
-.skill-category h4 {
+.skill-category h3 {
     font-size: 0.75rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
@@ -790,6 +790,25 @@ a:focus-visible {
     }
 }
 
+/* Off to the side until the keyboard reaches it. */
+.skip-link {
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 300;
+    padding: 0.6rem 1rem;
+    background: var(--bg);
+    color: var(--accent);
+}
+
+.skip-link:not(:focus) {
+    transform: translateY(-200%);
+}
+
+body.sky-clear .skip-link {
+    display: none;
+}
+
 /* ============================================
    SELECTION & SCROLLBAR
    ============================================ */
@@ -943,6 +962,28 @@ body.sky-broken .nav-links a:not(:hover) {
 .sky-nonsense {
     left: auto;
     right: 1.25rem;
+}
+
+/* The keyboard's way in: unseen until it has focus. */
+.sky-crack {
+    animation: none;
+}
+
+.sky-status {
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+.sky-crack:not(:focus-visible),
+.sky-status {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
 /* "No nonsense": the page's content steps aside and leaves the sky. It keeps

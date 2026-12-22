@@ -6,6 +6,9 @@
  * shards fall away into a bright sky with clouds and floating islands, and the
  * flecks that are left fly off as boids. "Patch the night" (or Esc) pieces the
  * dark back together.
+ *
+ * From the keyboard, "Crack the night" does the same: a button at the end of
+ * the page that shows itself only when it has focus.
  */
 (() => {
     'use strict';
@@ -15,6 +18,7 @@
         '.case-card, .archive-item, .skill-category, .thesis, .sky-patch';
     const NIGHT = '#0a0a0a';
     const MAX_BOIDS = 170;
+    const FORGET_MS = 5000;  // stray clicks further apart than this don't add up
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     let W = window.innerWidth;
@@ -162,6 +166,26 @@
     function addCrack(x, y, n) {
         cracks.push(makeCrack(x, y, n === 1 ? 1 : 2));
         if (!crackRaf) crackRaf = requestAnimationFrame(drawCracks);
+    }
+
+    function clearCracks() {
+        clearTimeout(fadeTimer);
+        cancelAnimationFrame(crackRaf);
+        crackRaf = 0;
+        cracks = [];
+        crackCtx.clearRect(0, 0, W, H);
+        crackCanvas.style.transition = '';
+        crackCanvas.style.opacity = '';
+    }
+
+    // Left alone, the cracks fade and the count starts over.
+    let forgetTimer = 0;
+    let fadeTimer = 0;
+    function forgetCracks() {
+        clicks = 0;
+        crackCanvas.style.transition = 'opacity 0.6s ease';
+        crackCanvas.style.opacity = '0';
+        fadeTimer = setTimeout(clearCracks, 600);
     }
 
     /* ------------------------------------------------------------------
@@ -793,7 +817,7 @@
         const still = reduceMotion.matches;
         const scroll = window.scrollY || 0;
         // Nearer things slide further as the page scrolls.
-        const lift = d => -scroll * 0.05 * (1 - d);
+        const lift = d => (still ? 0 : -scroll * 0.05 * (1 - d));
 
         skyCtx.drawImage(backdrop.c, 0, 0, W, H);
 
@@ -956,7 +980,7 @@
 
     function drawFlash(now) {
         if (!flash) return;
-        const age = now - flash.t0;
+        const age = Math.max(0, now - flash.t0);    // a busy frame's clock can trail the click
         const a = 1 - age / 520;
         if (a <= 0 || reduceMotion.matches) { flash = null; return; }
         const r = 70 + age * 1.5;
@@ -993,7 +1017,7 @@
     function maybeBoid(s) {
         if (boids.length >= MAX_BOIDS || s.x < -50 || s.x > W + 50) return;
         const speed = Math.hypot(s.vx, s.vy) || 1;
-        const cap = Math.min(1, boidMax() / speed);
+        const cap = Math.min(1, BOID_MAX / speed);
         // Born at the surface the night broke from, heading into the sky.
         const b = {
             x: Math.min(Math.max(s.x, 10), W - 10),
@@ -1010,16 +1034,24 @@
             pace: 0.5 + Math.random() * 0.6,     // some hurry, some dawdle
             burst: 0, burstLen: 1, climb: false, effort: 0,
         };
+        if (reduceMotion.matches) {
+            // A flock that holds still: spread over the sky, facing the way it would fly.
+            b.x = Math.random() * W;
+            b.y = b.lane * H;
+            b.z = Math.random() * ZD;
+            b.heading = (Math.random() - 0.5) * 0.5;
+        }
         place(b);
         boids.push(b);
+        boids.sort((p, q) => q.z - p.z);
     }
 
-    const boidMax = () => (reduceMotion.matches ? 45 : 150);
-    const boidMin = () => (reduceMotion.matches ? 20 : 70);
+    const BOID_MAX = 150;
+    const BOID_MIN = 70;
 
     function updateBoids(dt) {
         const SEE = 60, SEP = 20, TURN = 420, FLEE = 110, WRAP = 16;
-        const maxS = boidMax(), minS = boidMin();
+        const maxS = BOID_MAX, minS = BOID_MIN;
         const CRUISE = maxS * 0.8;    // rightward, with the clouds
 
         // Spatial grid (on x and y) keeps neighbour lookups cheap.
@@ -1080,7 +1112,7 @@
             } else {
                 b.effort = 0;
                 const lagging = n > 0 && cx / n - b.x > 22;
-                if (!reduceMotion.matches && Math.random() < dt * (lagging ? 0.5 : 0.05)) {
+                if (Math.random() < dt * (lagging ? 0.5 : 0.05)) {
                     b.burstLen = b.burst = 0.9 + Math.random() * 0.8;
                     b.climb = !lagging && Math.random() < 0.6;
                 }
@@ -1193,6 +1225,7 @@
     }
 
     function scatter(x, y) {
+        if (reduceMotion.matches) return;
         ripples.push({ x, y, t0: performance.now() });
         for (const b of boids) {
             const dx = b.sx - x, dy = b.sy - y;
@@ -1207,7 +1240,7 @@
     function drawRipples(now) {
         ripples = ripples.filter(r => now - r.t0 < 600);
         for (const r of ripples) {
-            const p = (now - r.t0) / 600;
+            const p = clamp01((now - r.t0) / 600);
             skyCtx.strokeStyle = `rgba(255, 255, 255, ${0.55 * (1 - p)})`;
             skyCtx.lineWidth = 1.5;
             skyCtx.beginPath();
@@ -1227,6 +1260,10 @@
         const far = Math.max(...pieces.map(p => p.dist)) || 1;
         for (const p of pieces) p.at = still ? 0 : (1 - p.dist / far) * 700 + Math.random() * 140;
         mending = { pieces, start: performance.now(), fade: still ? 400 : 170, length: still ? 450 : 1050 };
+        // Don't drop the keyboard's place on the page when its button goes away.
+        const held = document.activeElement === patch || document.activeElement === nonsense;
+        crack.hidden = false;
+        if (held) crack.focus({ preventScroll: true });
         patch.hidden = true;
         nonsense.hidden = true;
     }
@@ -1264,6 +1301,7 @@
         flash = null;
         document.body.classList.remove('sky-broken');
         setNonsense(false);
+        say('The night is patched.');
     }
 
     /* ------------------------------------------------------------------
@@ -1276,7 +1314,7 @@
         const dtMs = Math.min(50, t - (last || t));
         last = t;
         const dt = dtMs / 1000;
-        updateBoids(dt);
+        if (!reduceMotion.matches) updateBoids(dt);
         drawSky(t, dt);
         if (shards.length) {
             const alive = updateShards(dtMs);
@@ -1294,10 +1332,7 @@
         broken = true;
         impact.x = x;
         impact.y = y;
-        cancelAnimationFrame(crackRaf);
-        crackRaf = 0;
-        cracks = [];
-        crackCtx.clearRect(0, 0, W, H);
+        clearCracks();
 
         buildSky();
         buildShards(x, y);
@@ -1310,8 +1345,38 @@
         document.body.classList.add('sky-broken');
         patch.hidden = false;
         nonsense.hidden = false;
+        if (document.activeElement === crack) patch.focus({ preventScroll: true });
+        crack.hidden = true;
+        say('The night shattered into a bright sky. Press Escape to patch it.');
         rafId = requestAnimationFrame(frame);
     }
+
+    // Tells screen readers what the canvases show.
+    const status = document.createElement('div');
+    status.className = 'sky-status';
+    status.setAttribute('role', 'status');
+    document.body.appendChild(status);
+    const say = text => { status.textContent = text; };
+
+    function strike(x, y) {
+        clearTimeout(forgetTimer);
+        if (!clicks) clearCracks();     // the last ones may still be fading
+        clicks++;
+        if (clicks < 3) {
+            addCrack(x, y, clicks);
+            say(clicks === 1 ? 'A crack in the night.' : 'Daylight leaks through the cracks.');
+        } else shatter(x, y);
+    }
+
+    // The keyboard's way in. Its presses are never strays, so they aren't forgotten.
+    const crack = document.createElement('button');
+    crack.type = 'button';
+    crack.className = 'sky-patch sky-crack';
+    crack.textContent = 'Crack the night';
+    crack.addEventListener('click', () => {
+        if (!broken && !mending) strike(W * 0.7, H * 0.4);
+    });
+    document.body.appendChild(crack);
 
     const patch = document.createElement('button');
     patch.type = 'button';
@@ -1327,14 +1392,20 @@
     nonsense.type = 'button';
     nonsense.className = 'sky-patch sky-nonsense';
     nonsense.hidden = true;
+    const nonsenseHelp = document.createElement('span');
+    nonsenseHelp.id = 'sky-nonsense-help';
+    nonsenseHelp.hidden = true;
+    nonsense.setAttribute('aria-describedby', nonsenseHelp.id);
     function setNonsense(cleared) {
         document.body.classList.toggle('sky-clear', cleared);
         nonsense.textContent = cleared ? 'Yes nonsense' : 'No nonsense';
-        nonsense.setAttribute('aria-pressed', String(cleared));
+        nonsenseHelp.textContent = cleared
+            ? 'Brings the page back.'
+            : 'Hides the page and leaves only the sky.';
     }
     setNonsense(false);
     nonsense.addEventListener('click', () => setNonsense(!document.body.classList.contains('sky-clear')));
-    document.body.appendChild(nonsense);
+    document.body.append(nonsense, nonsenseHelp);
 
     document.addEventListener('click', e => {
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -1343,9 +1414,8 @@
         if (sel && !sel.isCollapsed && String(sel).trim()) return;
 
         if (broken) { scatter(e.clientX, e.clientY); return; }
-        clicks++;
-        if (clicks < 3) addCrack(e.clientX, e.clientY, clicks);
-        else shatter(e.clientX, e.clientY);
+        strike(e.clientX, e.clientY);
+        if (!broken) forgetTimer = setTimeout(forgetCracks, FORGET_MS);
     });
 
     document.addEventListener('keydown', e => { if (e.key === 'Escape') startMend(); });

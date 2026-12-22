@@ -25,6 +25,7 @@ const MIN_CANVAS_HEIGHT = 200;
 const PAGE_CHROME_HEIGHT = 280;
 // Minimum pointer travel between boids spawned by one drag.
 const DRAG_SPAWN_SPACING = 12;
+const ADD_COUNT = 10;
 const STATS_INTERVAL_FRAMES = 15;
 
 let boids = [];
@@ -32,6 +33,7 @@ let container;
 let countLabel;
 let fpsLabel;
 let spawning = false;
+let paused = false;
 let lastSpawnX = 0;
 let lastSpawnY = 0;
 
@@ -41,8 +43,14 @@ function setup() {
     fpsLabel = document.getElementById('fps');
 
     const size = canvasSize();
-    createCanvas(size.w, size.h).parent(container);
+    const canvas = createCanvas(size.w, size.h).parent(container);
+    canvas.elt.setAttribute('role', 'img');
+    canvas.elt.setAttribute('aria-label', 'Boids: small gold triangles that gather into flocks as they fly.');
 
+    bindButton('add', addBoids);
+    bindButton('pause', () => setPaused(!paused));
+    // Someone who asked for less motion starts the flock when they want it.
+    setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     bindButton('clear', clearFlock);
     bindButton('reset', resetFlock);
     window.addEventListener('keydown', handleKey);
@@ -54,8 +62,10 @@ function draw() {
     background(BACKGROUND_COLOR);
 
     // Every boid steers from the same snapshot before any of them moves.
-    for (const boid of boids) {
-        boid.flock(boids);
+    if (!paused) {
+        for (const boid of boids) {
+            boid.flock(boids);
+        }
     }
 
     // Steering and movement are scaled by elapsed time so the flock behaves
@@ -67,8 +77,10 @@ function draw() {
     strokeWeight(1);
     fill(BOID_FILL);
     for (const boid of boids) {
-        boid.update(dt);
-        boid.edges();
+        if (!paused) {
+            boid.update(dt);
+            boid.edges();
+        }
         boid.show();
     }
 
@@ -107,6 +119,18 @@ function resetFlock() {
         boids.push(new Boid(random(width), random(height)));
     }
     updateCount();
+}
+
+function addBoids() {
+    for (let i = 0; i < ADD_COUNT && boids.length < MAX_BOIDS; i++) {
+        boids.push(new Boid(random(width), random(height)));
+    }
+    updateCount();
+}
+
+function setPaused(value) {
+    paused = value;
+    document.getElementById('pause').textContent = paused ? 'Play' : 'Pause';
 }
 
 function clearFlock() {
