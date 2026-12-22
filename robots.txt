@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://castor-o7.github.io/sitemap.xml

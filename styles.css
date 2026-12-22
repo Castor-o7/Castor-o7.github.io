@@ -542,6 +542,17 @@ nav {
     color: var(--text-muted);
 }
 
+.archive-item p a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--accent);
+}
+
+.archive-item p a:hover,
+.archive-item p a:focus-visible {
+    color: var(--accent);
+}
+
 .archive-tags {
     font-size: 0.7rem;
     letter-spacing: 0.1em;
